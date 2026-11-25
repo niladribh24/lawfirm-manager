@@ -1,0 +1,5 @@
+user_id,username,password_hash,role,lawyer_id,client_id,violation
+9001,admin.office,$2b$12$.nvlBtGUW9VZqKRtU2UR2.zFPotGDuR7DVP2uyO66osATwsFNLU5e,admin,,,duplicate username
+9002,root,$2b$12$.nvlBtGUW9VZqKRtU2UR2.zFPotGDuR7DVP2uyO66osATwsFNLU5e,superuser,,,"role not in {admin, lawyer, client}"
+9003,adv.mixup,$2b$12$.nvlBtGUW9VZqKRtU2UR2.zFPotGDuR7DVP2uyO66osATwsFNLU5e,lawyer,1,1,lawyer user also linked to a client
+9004,plain.text,password123,client,,2,password_hash is not a bcrypt hash

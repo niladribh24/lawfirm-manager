@@ -1,0 +1,8 @@
+# context for the web image (repo root); the api image uses ./api as its own context
+.pgdata
+.venv
+.env
+data
+**/node_modules
+**/dist
+**/__pycache__

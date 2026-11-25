@@ -1,0 +1,4 @@
+doc_id,case_id,hearing_no,title,doc_type,file_format,upload_date,file_path,analysis_status,content_text,file_name,file_size_bytes,violation
+9001,7,,FIR on a civil case,FIR,pdf,2026-11-30,documents/9001.txt,Pending,Placeholder document text used only for the validation demo.,,,FIR attached to a Civil case
+9002,1,,Early upload,Affidavit,pdf,2025-09-13,documents/9002.txt,Pending,Placeholder document text used only for the validation demo.,,,upload_date before filing_date
+9003,1,,Executable,Affidavit,exe,2026-11-30,documents/9003.txt,Done,Placeholder document text used only for the validation demo.,,,"file_format not in {pdf, docx, txt}"

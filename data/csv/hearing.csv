@@ -1,0 +1,347 @@
+case_id,hearing_no,hearing_date,purpose,outcome,next_date,judge_id
+1,1,2025-11-12,First Hearing,Adjourned,2026-01-19,7
+1,2,2026-01-19,Interim Order,Interim Relief Granted,2026-05-25,7
+1,3,2026-05-25,Interim Order,Adjourned,2026-11-05,7
+1,4,2026-11-05,Arguments,Adjourned,2026-12-12,8
+1,5,2026-12-12,Final Arguments,,,7
+2,1,2024-06-06,First Hearing,Adjourned,2024-07-10,16
+2,2,2024-07-10,Evidence,Adjourned,2024-10-31,15
+2,3,2024-10-31,Final Arguments,Order Reserved,2025-02-03,15
+2,4,2025-02-03,Judgment,Convicted,,15
+3,1,2025-11-11,First Hearing,Adjourned,2026-01-02,4
+3,2,2026-01-02,Evidence,Adjourned,2026-04-25,4
+3,3,2026-04-25,Arguments,Adjourned,2026-10-03,4
+3,4,2026-10-03,Arguments,Order Reserved,2027-03-03,3
+3,5,2027-03-03,Final Arguments,,,4
+4,1,2026-05-09,First Hearing,Adjourned,2026-09-22,8
+4,2,2026-09-22,Arguments,Order Reserved,2027-02-18,7
+4,3,2027-02-18,Final Arguments,,,8
+5,1,2026-09-24,First Hearing,Adjourned,2026-11-18,8
+5,2,2026-11-18,Evidence,Order Reserved,2027-02-03,8
+5,3,2027-02-03,Final Arguments,,,8
+6,1,2026-08-14,First Hearing,Adjourned,2026-11-20,8
+6,2,2026-11-20,Arguments,Adjourned,2027-03-04,8
+6,3,2027-03-04,Final Arguments,,,8
+7,1,2025-10-22,First Hearing,Interim Relief Granted,2026-04-04,9
+7,2,2026-04-04,Evidence,Adjourned,2026-05-19,9
+7,3,2026-05-19,Arguments,Adjourned,2026-11-03,9
+7,4,2026-11-03,Arguments,Order Reserved,2026-12-17,9
+7,5,2026-12-17,Final Arguments,,,9
+8,1,2026-08-31,First Hearing,Interim Relief Granted,2026-10-19,9
+8,2,2026-10-19,Arguments,Adjourned,2026-12-19,9
+8,3,2026-12-19,Final Arguments,,,9
+9,1,2026-10-20,First Hearing,Interim Relief Granted,2026-12-17,5
+9,2,2026-12-17,Final Arguments,,,5
+10,1,2026-07-08,First Hearing,Interim Relief Granted,2026-10-23,7
+10,2,2026-10-23,Interim Order,Interim Relief Granted,2027-02-09,7
+10,3,2027-02-09,Final Arguments,,,7
+11,1,2025-11-13,First Hearing,Adjourned,2026-01-21,4
+11,2,2026-01-21,Interim Order,Interim Relief Granted,2026-05-06,4
+11,3,2026-05-06,Final Arguments,Order Reserved,2026-06-29,4
+11,4,2026-06-29,Judgment,Dismissed,,4
+12,1,2023-07-04,First Hearing,Adjourned,2023-08-05,11
+12,2,2023-08-05,Interim Order,Interim Relief Granted,2023-10-18,11
+12,3,2023-10-18,Interim Order,Interim Relief Granted,2024-01-22,11
+12,4,2024-01-22,Evidence,Adjourned,2024-05-06,11
+12,5,2024-05-06,Final Arguments,Order Reserved,2024-08-23,11
+12,6,2024-08-23,Judgment,Dismissed,,12
+13,1,2026-04-06,First Hearing,Adjourned,2026-05-18,15
+13,2,2026-05-18,Evidence,Adjourned,2026-08-31,15
+13,3,2026-08-31,Evidence,Adjourned,2026-10-17,15
+13,4,2026-10-17,Evidence,Order Reserved,2026-12-10,15
+13,5,2026-12-10,Arguments,,,15
+14,1,2026-04-11,First Hearing,Adjourned,2026-09-25,3
+14,2,2026-09-25,Evidence,Order Reserved,2027-02-17,3
+14,3,2027-02-17,Final Arguments,,,3
+15,1,2026-09-12,First Hearing,Interim Relief Granted,2026-10-20,8
+15,2,2026-10-20,Arguments,Order Reserved,2027-01-05,7
+15,3,2027-01-05,Final Arguments,,,7
+16,1,2027-02-02,First Hearing,,,9
+17,1,2025-11-29,First Hearing,Adjourned,2026-04-14,13
+17,2,2026-04-14,Interim Order,Adjourned,2026-07-21,13
+17,3,2026-07-21,Evidence,Adjourned,2026-09-25,14
+17,4,2026-09-25,Arguments,Adjourned,2027-02-03,14
+17,5,2027-02-03,Final Arguments,,,14
+18,1,2026-10-07,First Hearing,Adjourned,2027-01-06,10
+18,2,2027-01-06,Interim Order,,,9
+19,1,2026-09-21,First Hearing,Adjourned,2026-11-16,14
+19,2,2026-11-16,Interim Order,Interim Relief Granted,2026-12-23,13
+19,3,2026-12-23,Arguments,,,14
+20,1,2026-01-15,First Hearing,Interim Relief Granted,2026-02-23,12
+20,2,2026-02-23,Interim Order,Interim Relief Granted,2026-05-01,12
+20,3,2026-05-01,Final Arguments,Order Reserved,2026-06-08,12
+20,4,2026-06-08,Judgment,Dismissed,,12
+21,1,2026-04-30,First Hearing,Adjourned,2026-08-05,9
+21,2,2026-08-05,Evidence,Adjourned,2026-09-21,9
+21,3,2026-09-21,Evidence,Order Reserved,2027-02-09,10
+21,4,2027-02-09,Arguments,,,9
+22,1,2025-04-04,First Hearing,Adjourned,2025-05-13,4
+22,2,2025-05-13,Evidence,Adjourned,2025-08-19,4
+22,3,2025-08-19,Arguments,Adjourned,2025-11-13,4
+22,4,2025-11-13,Final Arguments,Order Reserved,2025-12-12,4
+22,5,2025-12-12,Judgment,Disposed,,4
+23,1,2026-02-26,First Hearing,Interim Relief Granted,2026-07-06,10
+23,2,2026-07-06,Evidence,Adjourned,2026-10-24,9
+23,3,2026-10-24,Arguments,Adjourned,2026-12-03,10
+23,4,2026-12-03,Final Arguments,,,10
+24,1,2026-10-19,First Hearing,Interim Relief Granted,2026-12-30,2
+24,2,2026-12-30,Interim Order,,,1
+25,1,2026-03-27,First Hearing,Adjourned,2026-05-27,2
+25,2,2026-05-27,Evidence,Adjourned,2026-09-18,2
+25,3,2026-09-18,Evidence,Adjourned,2026-11-10,2
+25,4,2026-11-10,Evidence,Order Reserved,2027-02-05,2
+25,5,2027-02-05,Final Arguments,,,2
+26,1,2026-12-03,First Hearing,,,6
+27,1,2026-04-09,First Hearing,Adjourned,2026-09-24,12
+27,2,2026-09-24,Evidence,Adjourned,2026-12-30,12
+27,3,2026-12-30,Final Arguments,,,11
+28,1,2023-12-06,First Hearing,Adjourned,2024-02-12,11
+28,2,2024-02-12,Interim Order,Interim Relief Granted,2024-04-02,12
+28,3,2024-04-02,Evidence,Adjourned,2024-07-10,11
+28,4,2024-07-10,Arguments,Adjourned,2024-10-24,11
+28,5,2024-10-24,Final Arguments,Order Reserved,2025-01-06,11
+28,6,2025-01-06,Judgment,Decreed,,12
+29,1,2027-02-09,First Hearing,,,12
+30,1,2027-01-04,First Hearing,,,5
+31,1,2026-03-23,First Hearing,Adjourned,2026-06-08,5
+31,2,2026-06-08,Evidence,Adjourned,2026-10-09,5
+31,3,2026-10-09,Evidence,Order Reserved,2026-12-14,5
+31,4,2026-12-14,Final Arguments,,,5
+32,1,2024-01-30,First Hearing,Adjourned,2024-05-10,9
+32,2,2024-05-10,Final Arguments,Order Reserved,2024-08-12,9
+32,3,2024-08-12,Judgment,Decreed,,10
+33,1,2026-09-12,First Hearing,Interim Relief Granted,2027-01-30,7
+33,2,2027-01-30,Arguments,,,7
+34,1,2027-01-06,First Hearing,,,9
+35,1,2026-02-18,First Hearing,Adjourned,2026-05-04,6
+35,2,2026-05-04,Arguments,Order Reserved,2026-09-25,6
+35,3,2026-09-25,Arguments,Order Reserved,2027-02-22,6
+35,4,2027-02-22,Final Arguments,,,5
+36,1,2025-10-14,First Hearing,Adjourned,2026-01-16,7
+36,2,2026-01-16,Interim Order,Interim Relief Granted,2026-06-12,7
+36,3,2026-06-12,Arguments,Adjourned,2026-10-09,7
+36,4,2026-10-09,Arguments,Adjourned,2027-02-05,8
+36,5,2027-02-05,Final Arguments,,,7
+37,1,2026-09-14,First Hearing,Interim Relief Granted,2027-01-20,5
+37,2,2027-01-20,Arguments,,,5
+38,1,2026-07-07,First Hearing,Adjourned,2026-11-02,3
+38,2,2026-11-02,Evidence,Adjourned,2027-02-18,3
+38,3,2027-02-18,Final Arguments,,,3
+39,1,2024-12-03,First Hearing,Interim Relief Granted,2025-03-17,11
+39,2,2025-03-17,Interim Order,Adjourned,2025-05-23,11
+39,3,2025-05-23,Evidence,Adjourned,2025-07-11,11
+39,4,2025-07-11,Arguments,Adjourned,2025-08-16,11
+39,5,2025-08-16,Final Arguments,Order Reserved,2025-09-18,11
+39,6,2025-09-18,Judgment,Decreed,,11
+40,1,2027-01-15,First Hearing,,,8
+41,1,2023-07-08,First Hearing,Adjourned,2023-09-11,6
+41,2,2023-09-11,Interim Order,Interim Relief Granted,2023-11-11,5
+41,3,2023-11-11,Final Arguments,Order Reserved,2024-02-06,6
+41,4,2024-02-06,Judgment,Decreed,,6
+42,1,2026-01-10,First Hearing,Adjourned,2026-02-10,3
+42,2,2026-02-10,Evidence,Adjourned,2026-06-05,3
+42,3,2026-06-05,Evidence,Adjourned,2026-07-20,4
+42,4,2026-07-20,Final Arguments,Order Reserved,2026-10-17,3
+42,5,2026-10-17,Judgment,Disposed,,3
+43,1,2024-03-18,First Hearing,Interim Relief Granted,2024-06-25,16
+43,2,2024-06-25,Interim Order,Adjourned,2024-10-10,15
+43,3,2024-10-10,Evidence,Adjourned,2025-01-22,16
+43,4,2025-01-22,Evidence,Adjourned,2025-04-21,15
+43,5,2025-04-21,Final Arguments,Order Reserved,2025-08-11,15
+43,6,2025-08-11,Judgment,Disposed,,15
+44,1,2026-04-04,First Hearing,Adjourned,2026-06-24,14
+44,2,2026-06-24,Interim Order,Adjourned,2026-09-17,14
+44,3,2026-09-17,Arguments,Order Reserved,2027-02-25,14
+44,4,2027-02-25,Final Arguments,,,14
+45,1,2026-01-06,First Hearing,Adjourned,2026-03-27,13
+45,2,2026-03-27,Interim Order,Interim Relief Granted,2026-09-12,13
+45,3,2026-09-12,Evidence,Order Reserved,2027-01-14,13
+45,4,2027-01-14,Final Arguments,,,13
+46,1,2025-08-01,First Hearing,Adjourned,2025-11-03,4
+46,2,2025-11-03,Arguments,Adjourned,2026-01-17,4
+46,3,2026-01-17,Arguments,Order Reserved,2026-04-20,4
+46,4,2026-04-20,Final Arguments,Order Reserved,2026-07-22,4
+46,5,2026-07-22,Judgment,Dismissed,,4
+47,1,2026-12-14,First Hearing,,,8
+48,1,2026-07-21,First Hearing,Adjourned,2026-09-21,5
+48,2,2026-09-21,Arguments,Adjourned,2026-11-25,5
+48,3,2026-11-25,Arguments,Adjourned,2026-12-08,5
+48,4,2026-12-08,Final Arguments,,,5
+49,1,2026-06-22,First Hearing,Adjourned,2026-07-22,14
+49,2,2026-07-22,Evidence,Adjourned,2026-10-03,14
+49,3,2026-10-03,Evidence,Order Reserved,2027-01-08,14
+49,4,2027-01-08,Final Arguments,,,14
+50,1,2026-10-07,First Hearing,Adjourned,2027-02-10,6
+50,2,2027-02-10,Interim Order,,,6
+51,1,2023-09-02,First Hearing,Adjourned,2023-12-22,6
+51,2,2023-12-22,Final Arguments,Order Reserved,2024-02-29,5
+51,3,2024-02-29,Judgment,Decreed,,6
+52,1,2026-09-26,First Hearing,Interim Relief Granted,2026-12-04,15
+52,2,2026-12-04,Arguments,,,15
+53,1,2026-08-19,First Hearing,Adjourned,2026-09-18,15
+53,2,2026-09-18,Evidence,Order Reserved,2027-02-12,16
+53,3,2027-02-12,Final Arguments,,,15
+54,1,2026-10-30,First Hearing,Interim Relief Granted,2026-12-04,14
+54,2,2026-12-04,Evidence,,,14
+55,1,2026-01-28,First Hearing,Adjourned,2026-06-08,4
+55,2,2026-06-08,Evidence,Adjourned,2026-10-06,3
+55,3,2026-10-06,Evidence,Adjourned,2026-12-05,3
+55,4,2026-12-05,Final Arguments,,,4
+56,1,2025-09-19,First Hearing,Adjourned,2026-01-13,8
+56,2,2026-01-13,Interim Order,Interim Relief Granted,2026-04-15,8
+56,3,2026-04-15,Evidence,Adjourned,2026-09-15,8
+56,4,2026-09-15,Arguments,Adjourned,2027-03-05,8
+56,5,2027-03-05,Final Arguments,,,8
+57,1,2025-11-17,First Hearing,Adjourned,2025-12-30,11
+57,2,2025-12-30,Interim Order,Interim Relief Granted,2026-02-06,11
+57,3,2026-02-06,Final Arguments,Order Reserved,2026-06-01,11
+57,4,2026-06-01,Judgment,Decreed,,11
+58,1,2026-12-07,First Hearing,,,9
+59,1,2026-01-12,First Hearing,Adjourned,2026-03-16,9
+59,2,2026-03-16,Interim Order,Interim Relief Granted,2026-05-30,9
+59,3,2026-05-30,Interim Order,Interim Relief Granted,2026-10-22,9
+59,4,2026-10-22,Arguments,Order Reserved,2026-12-21,9
+59,5,2026-12-21,Final Arguments,,,9
+60,1,2027-02-08,First Hearing,,,12
+61,1,2026-03-07,First Hearing,Adjourned,2026-06-15,6
+61,2,2026-06-15,Interim Order,Adjourned,2026-10-23,6
+61,3,2026-10-23,Evidence,Adjourned,2027-01-23,6
+61,4,2027-01-23,Arguments,,,5
+62,1,2026-05-29,First Hearing,Interim Relief Granted,2026-07-31,5
+62,2,2026-07-31,Interim Order,Interim Relief Granted,2026-10-01,5
+62,3,2026-10-01,Evidence,Order Reserved,2026-12-29,5
+62,4,2026-12-29,Final Arguments,,,5
+63,1,2023-04-19,First Hearing,Adjourned,2023-07-17,6
+63,2,2023-07-17,Final Arguments,Order Reserved,2023-09-21,6
+63,3,2023-09-21,Judgment,Decreed,,6
+64,1,2023-09-14,First Hearing,Adjourned,2024-01-03,4
+64,2,2024-01-03,Interim Order,Interim Relief Granted,2024-04-08,4
+64,3,2024-04-08,Interim Order,Interim Relief Granted,2024-06-10,4
+64,4,2024-06-10,Final Arguments,Order Reserved,2024-08-29,3
+64,5,2024-08-29,Judgment,Disposed,,4
+65,1,2026-02-16,First Hearing,Adjourned,2026-06-24,4
+65,2,2026-06-24,Evidence,Adjourned,2026-09-25,4
+65,3,2026-09-25,Arguments,Adjourned,2026-11-25,3
+65,4,2026-11-25,Arguments,Order Reserved,2027-01-08,4
+65,5,2027-01-08,Final Arguments,,,4
+66,1,2026-09-15,First Hearing,Adjourned,2026-10-26,6
+66,2,2026-10-26,Interim Order,Interim Relief Granted,2027-02-02,6
+66,3,2027-02-02,Evidence,,,6
+67,1,2026-09-21,First Hearing,Interim Relief Granted,2026-12-01,12
+67,2,2026-12-01,Evidence,,,11
+68,1,2024-10-05,First Hearing,Adjourned,2024-12-25,7
+68,2,2024-12-25,Evidence,Adjourned,2025-03-10,7
+68,3,2025-03-10,Evidence,Adjourned,2025-04-14,7
+68,4,2025-04-14,Final Arguments,Order Reserved,2025-07-29,7
+68,5,2025-07-29,Judgment,Disposed,,7
+69,1,2025-01-11,First Hearing,Interim Relief Granted,2025-04-25,7
+69,2,2025-04-25,Interim Order,Interim Relief Granted,2025-07-18,8
+69,3,2025-07-18,Final Arguments,Order Reserved,2025-09-29,8
+69,4,2025-09-29,Judgment,Decreed,,8
+70,1,2027-01-09,First Hearing,,,4
+71,1,2027-01-05,First Hearing,,,4
+72,1,2026-03-17,First Hearing,Interim Relief Granted,2026-07-13,7
+72,2,2026-07-13,Arguments,Adjourned,2026-11-02,7
+72,3,2026-11-02,Arguments,Adjourned,2027-01-16,7
+72,4,2027-01-16,Final Arguments,,,7
+73,1,2025-10-31,First Hearing,Adjourned,2025-12-16,7
+73,2,2025-12-16,Evidence,Adjourned,2026-04-08,7
+73,3,2026-04-08,Evidence,Adjourned,2026-05-08,8
+73,4,2026-05-08,Arguments,Order Reserved,2026-07-23,7
+73,5,2026-07-23,Final Arguments,Order Reserved,2026-11-02,7
+73,6,2026-11-02,Judgment,Decreed,,8
+74,1,2026-02-27,First Hearing,Adjourned,2026-06-15,11
+74,2,2026-06-15,Interim Order,Adjourned,2026-10-12,11
+74,3,2026-10-12,Evidence,Order Reserved,2027-02-10,12
+74,4,2027-02-10,Arguments,,,12
+75,1,2026-05-25,First Hearing,Adjourned,2026-11-09,5
+75,2,2026-11-09,Arguments,Order Reserved,2026-12-25,6
+75,3,2026-12-25,Final Arguments,,,6
+76,1,2026-10-12,First Hearing,Interim Relief Granted,2027-02-08,4
+76,2,2027-02-08,Interim Order,,,4
+77,1,2023-07-18,First Hearing,Adjourned,2023-09-05,5
+77,2,2023-09-05,Evidence,Adjourned,2023-11-27,6
+77,3,2023-11-27,Arguments,Adjourned,2024-01-31,5
+77,4,2024-01-31,Final Arguments,Order Reserved,2024-05-16,5
+77,5,2024-05-16,Judgment,Decreed,,5
+78,1,2025-06-26,First Hearing,Adjourned,2025-08-11,13
+78,2,2025-08-11,Interim Order,Adjourned,2025-09-30,13
+78,3,2025-09-30,Final Arguments,Order Reserved,2025-11-03,13
+78,4,2025-11-03,Judgment,Disposed,,14
+79,1,2027-01-25,First Hearing,,,5
+80,1,2025-03-01,First Hearing,Adjourned,2025-06-16,3
+80,2,2025-06-16,Interim Order,Interim Relief Granted,2025-09-24,3
+80,3,2025-09-24,Evidence,Adjourned,2025-12-24,3
+80,4,2025-12-24,Final Arguments,Order Reserved,2026-03-28,3
+80,5,2026-03-28,Judgment,Dismissed,,3
+81,1,2026-11-04,First Hearing,Adjourned,2027-01-19,6
+81,2,2027-01-19,Interim Order,,,6
+82,1,2025-12-22,First Hearing,Adjourned,2026-01-23,3
+82,2,2026-01-23,Interim Order,Adjourned,2026-03-26,4
+82,3,2026-03-26,Evidence,Adjourned,2026-06-15,3
+82,4,2026-06-15,Final Arguments,Order Reserved,2026-07-24,4
+82,5,2026-07-24,Judgment,Disposed,,3
+83,1,2026-01-28,First Hearing,Interim Relief Granted,2026-02-28,5
+83,2,2026-02-28,Interim Order,Adjourned,2026-04-28,6
+83,3,2026-04-28,Interim Order,Interim Relief Granted,2026-10-08,5
+83,4,2026-10-08,Arguments,Order Reserved,2026-12-14,5
+83,5,2026-12-14,Final Arguments,,,5
+84,1,2026-03-30,First Hearing,Adjourned,2026-05-19,13
+84,2,2026-05-19,Interim Order,Interim Relief Granted,2026-11-02,14
+84,3,2026-11-02,Interim Order,Interim Relief Granted,2027-02-18,14
+84,4,2027-02-18,Evidence,,,14
+85,1,2026-06-24,First Hearing,Adjourned,2026-08-20,7
+85,2,2026-08-20,Interim Order,Interim Relief Granted,2026-10-06,7
+85,3,2026-10-06,Arguments,Adjourned,2027-01-18,7
+85,4,2027-01-18,Final Arguments,,,7
+86,1,2026-09-12,First Hearing,Adjourned,2026-11-16,5
+86,2,2026-11-16,Interim Order,Adjourned,2027-02-04,5
+86,3,2027-02-04,Final Arguments,,,5
+87,1,2026-11-09,First Hearing,Interim Relief Granted,2027-01-12,5
+87,2,2027-01-12,Arguments,,,5
+88,1,2027-01-09,First Hearing,,,8
+89,1,2025-02-24,First Hearing,Adjourned,2025-05-12,12
+89,2,2025-05-12,Interim Order,Adjourned,2025-09-03,12
+89,3,2025-09-03,Arguments,Adjourned,2025-11-10,12
+89,4,2025-11-10,Final Arguments,Order Reserved,2026-02-13,12
+89,5,2026-02-13,Judgment,Dismissed,,12
+90,1,2023-04-15,First Hearing,Adjourned,2023-06-19,7
+90,2,2023-06-19,Interim Order,Adjourned,2023-08-18,7
+90,3,2023-08-18,Evidence,Adjourned,2023-10-09,7
+90,4,2023-10-09,Final Arguments,Order Reserved,2023-11-10,7
+90,5,2023-11-10,Judgment,Dismissed,,7
+91,1,2023-06-05,First Hearing,Adjourned,2023-08-05,3
+91,2,2023-08-05,Final Arguments,Order Reserved,2023-09-15,4
+91,3,2023-09-15,Judgment,Dismissed,,3
+92,1,2027-03-01,First Hearing,,,5
+93,1,2026-02-26,First Hearing,Adjourned,2026-04-15,4
+93,2,2026-04-15,Interim Order,Interim Relief Granted,2026-07-13,4
+93,3,2026-07-13,Interim Order,Interim Relief Granted,2026-09-19,4
+93,4,2026-09-19,Arguments,Adjourned,2026-12-26,4
+93,5,2026-12-26,Final Arguments,,,4
+94,1,2026-09-26,First Hearing,Adjourned,2026-11-04,11
+94,2,2026-11-04,Evidence,Adjourned,2027-02-09,11
+94,3,2027-02-09,Arguments,,,11
+95,1,2023-06-05,First Hearing,Adjourned,2023-07-25,9
+95,2,2023-07-25,Final Arguments,Order Reserved,2023-09-11,9
+95,3,2023-09-11,Judgment,Decreed,,9
+96,1,2027-01-26,First Hearing,,,6
+97,1,2023-07-03,First Hearing,Adjourned,2023-07-31,7
+97,2,2023-07-31,Interim Order,Interim Relief Granted,2023-10-20,8
+97,3,2023-10-20,Final Arguments,Order Reserved,2023-11-22,8
+97,4,2023-11-22,Judgment,Dismissed,,8
+98,1,2023-07-08,First Hearing,Adjourned,2023-10-13,11
+98,2,2023-10-13,Evidence,Adjourned,2024-01-22,11
+98,3,2024-01-22,Arguments,Adjourned,2024-03-16,11
+98,4,2024-03-16,Final Arguments,Order Reserved,2024-07-09,12
+98,5,2024-07-09,Judgment,Decreed,,11
+99,1,2025-07-31,First Hearing,Adjourned,2025-12-23,11
+99,2,2025-12-23,Interim Order,Interim Relief Granted,2026-04-06,11
+99,3,2026-04-06,Evidence,Adjourned,2026-09-19,11
+99,4,2026-09-19,Evidence,Order Reserved,2027-03-04,11
+99,5,2027-03-04,Arguments,,,11
+100,1,2024-10-01,First Hearing,Adjourned,2024-12-02,12
+100,2,2024-12-02,Interim Order,Interim Relief Granted,2025-01-28,12
+100,3,2025-01-28,Evidence,Adjourned,2025-04-28,12
+100,4,2025-04-28,Final Arguments,Order Reserved,2025-07-12,12
+100,5,2025-07-12,Judgment,Decreed,,12

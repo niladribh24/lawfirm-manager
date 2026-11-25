@@ -1,0 +1,4 @@
+judge_id,name,designation,court_id,appointed_on,violation
+9001,Harini Desai,District Judge,99,2020-01-01,FK to non-existent court
+9002,Prakash Angadi,Civil Judge,3,2027-06-01,appointed_on in the future
+9003,,Magistrate,7,2019-01-01,empty judge name

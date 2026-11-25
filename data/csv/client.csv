@@ -1,0 +1,61 @@
+client_id,fname,lname,email,client_type,street,city,pincode,reg_date
+1,Kapila Textiles Private Limited,,legal@kapilatextiles.example,Corporate,"No. 260, 5th Main Road, Andheri East",Mumbai,400017,2026-04-13
+2,Praneel,Rao,praneel.rao96@gmail.com,Individual,"No. 284, 5th Main Road, Kothrud",Pune,411085,2023-03-12
+3,Pooja,Lalla,pooja.lalla82@gmail.com,Individual,"No. 136, 9th Main Road, Vijayanagar",Bengaluru,560063,2025-12-31
+4,Anya,Kini,anya.kini70@yahoo.co.in,Individual,"No. 227, 18th Cross, Rajajinagar",Bengaluru,560091,2023-12-28
+5,Nandi Hills Realty Ltd.,,legal@nandihillsrealty.example,Corporate,"Flat 114, Mantri Greens Apartments, Sadashivanagar",Bengaluru,560086,2023-01-13
+6,Nagaraj,Hegde,nagaraj.hegde29@outlook.com,Individual,"No. 171, 14th Cross, Brahmagiri",Udupi,576086,2026-04-28
+7,Veda,Yadav,veda.yadav4@rediffmail.com,Individual,"No. 36, 9th Cross, Koramangala 5th Block",Bengaluru,560045,2025-09-19
+8,Harish,Kini,harish.kini1@outlook.com,Individual,"No. 161, 14th Cross, HSR Layout Sector 2",Bengaluru,560078,2026-03-19
+9,Chamundi Packaging LLP,,legal@chamundipackaging.example,Corporate,"Flat 1012, Shriram Heights Apartments, Vijayanagar",Bengaluru,560065,2024-06-08
+10,Santosh,Hiremath,santosh.hiremath60@rediffmail.com,Individual,"No. 155, 7th Main Road, T. Nagar",Chennai,600071,2023-03-24
+11,Jyothi,Murthy,jyothi.murthy26@yahoo.co.in,Individual,"No. 44, 10th Cross, Jayanagar East",Tumakuru,572066,2024-07-01
+12,Asha,Kini,asha.kini97@gmail.com,Individual,"No. 323, 7th Cross, Kadri",Mangaluru,575092,2023-07-29
+13,Diya,Radhakrishnan,diya.radhakrishnan71@outlook.com,Individual,"No. 238, 17th Cross, Gopala",Shivamogga,577072,2025-09-09
+14,Bhavana,Swamy,bhavana.swamy18@gmail.com,Individual,"No. 141, 8th Main Road, Hindwadi",Belagavi,590010,2026-09-10
+15,Balveer,Memon,balveer.memon62@outlook.com,Individual,"No. 106, 14th Cross, Whitefield",Bengaluru,560050,2026-07-11
+16,Sahyadri Electricals LLP,,legal@sahyadrielectricals.example,Corporate,"No. 140, 14th Cross, Malamaddi",Dharwad,580063,2023-02-08
+17,Jog Falls Packaging Private Limited,,legal@jogfallspackaging.example,Corporate,"No. 340, 1st Main Road, Gokulam",Mysuru,570011,2023-01-26
+18,Kavya,Gowdar,kavya.gowdar45@gmail.com,Individual,"No. 195, 5th Main Road, Koramangala 5th Block",Bengaluru,560097,2025-05-20
+19,Suresh,Naik,suresh.naik90@outlook.com,Individual,"No. 11, 5th Cross, Basavanagudi",Bengaluru,560031,2023-06-27
+20,Agumbe Electricals Ltd.,,legal@agumbeelectricals.example,Corporate,"No. 14, 10th Cross, Ambalpady",Udupi,576074,2023-01-23
+21,Sharavathi Realty Pvt. Ltd.,,legal@sharavathirealty.example,Corporate,"Flat 1001, Purva Meadows Apartments, Gokul Road",Hubballi,580069,2026-08-06
+22,Anitha,Pathak,anitha.pathak79@rediffmail.com,Individual,"No. 236, 12th Main Road, Koramangala 5th Block",Bengaluru,560020,2026-02-21
+23,Inaya,Naik,inaya.naik34@rediffmail.com,Individual,"Flat 417, Purva Meadows Apartments, Aiwan-e-Shahi",Kalaburagi,585004,2026-01-08
+24,Lakshmi,Bhat,lakshmi.bhat89@outlook.com,Individual,"No. 124, 16th Cross, HSR Layout Sector 2",Bengaluru,560083,2025-01-08
+25,Prathibha,Rao,prathibha.rao25@yahoo.co.in,Individual,"No. 233, 9th Cross, Powai",Mumbai,400040,2026-06-12
+26,Kaveri Agro Foods LLP,,legal@kaveriagrofoods.example,Corporate,"No. 274, 5th Cross, Malleshwaram",Bengaluru,560036,2026-04-09
+27,Kavya,Shetty,kavya.shetty20@gmail.com,Individual,"No. 95, 2nd Cross, Whitefield",Bengaluru,560033,2023-03-30
+28,Bhavya,Bath,bhavya.bath73@rediffmail.com,Individual,"No. 195, 8th Main Road, Malamaddi",Dharwad,580057,2023-02-10
+29,Sachin,Angadi,sachin.angadi38@outlook.com,Individual,"No. 123, 6th Cross, Vijayanagar",Bengaluru,560071,2023-03-03
+30,Deccan Crest Packaging Pvt. Ltd.,,legal@deccancrestpackaging.example,Corporate,"No. 321, 10th Main Road, Gokul Road",Hubballi,580085,2026-07-10
+31,Sunil,Kari,sunil.kari65@rediffmail.com,Individual,"No. 158, 10th Cross, Jayanagar 4th Block",Bengaluru,560057,2025-11-22
+32,Mohini,Buch,mohini.buch61@yahoo.co.in,Individual,"No. 118, 1st Cross, Rajajinagar",Bengaluru,560098,2025-09-16
+33,Shobha,Achar,shobha.achar59@gmail.com,Individual,"No. 344, 4th Cross, HSR Layout Sector 2",Bengaluru,560021,2025-06-18
+34,Shankar,Kaul,shankar.kaul81@outlook.com,Individual,"No. 278, 8th Main Road, Kuvempunagar",Mysuru,570053,2024-09-28
+35,Chandresh,Gowda,chandresh.gowda12@outlook.com,Individual,"No. 249, 4th Cross, Vijayanagar 2nd Stage",Mysuru,570004,2025-11-20
+36,Shobha,Rai,shobha.rai59@yahoo.co.in,Individual,"No. 150, 17th Cross, Bejai",Mangaluru,575091,2026-02-17
+37,Chamundi Auto Components Ltd.,,legal@chamundiautocomponents.example,Corporate,"No. 260, 9th Cross, Hindwadi",Belagavi,590001,2026-02-19
+38,Liam,Kattimani,liam.kattimani6@outlook.com,Individual,"No. 234, 6th Main Road, JP Nagar 6th Phase",Bengaluru,560025,2026-01-16
+39,Sowmya,Poojary,sowmya.poojary10@yahoo.co.in,Individual,"No. 52, 15th Cross, Jayalakshmipuram",Mysuru,570013,2025-10-05
+40,Kaveri Textiles Private Limited,,legal@kaveritextiles.example,Corporate,"Flat 916, Salarpuria Bloom Apartments, Koramangala 5th Block",Bengaluru,560070,2023-09-16
+41,Vasana,Kamath,vasana.kamath19@outlook.com,Individual,"No. 154, 1st Cross, Kadri",Mangaluru,575006,2024-12-23
+42,Kodagu Infra Projects Ltd.,,legal@kodaguinfraprojects.example,Corporate,"Flat 308, Shriram Heights Apartments, Deshpande Nagar",Hubballi,580059,2023-06-08
+43,Arkavathy Logistics Private Limited,,legal@arkavathylogistics.example,Corporate,"No. 155, 7th Cross, Kukatpally",Hyderabad,500050,2025-10-10
+44,Rajata,Gaba,rajata.gaba78@yahoo.co.in,Individual,"No. 290, 2nd Cross, Begumpet",Hyderabad,500078,2026-07-10
+45,Reva,Kamath,reva.kamath12@yahoo.co.in,Individual,"No. 322, 11th Main Road, Malamaddi",Dharwad,580006,2024-10-17
+46,Raagini,Bhat,raagini.bhat72@outlook.com,Individual,"Flat 515, Purva Meadows Apartments, Vijayanagar 2nd Stage",Mysuru,570015,2026-02-21
+47,Mohan,Kadakia,mohan.kadakia83@yahoo.co.in,Individual,"No. 327, 6th Main Road, Vidyagiri",Dharwad,580014,2026-01-07
+48,Prathibha,Loke,prathibha.loke76@outlook.com,Individual,"Flat 204, Brigade Palms Apartments, Anna Nagar",Chennai,600050,2025-12-12
+49,Nandi Hills Realty LLP,,legal2@nandihillsrealty.example,Corporate,"No. 228, 8th Cross, Koramangala 5th Block",Bengaluru,560047,2026-06-14
+50,Sowmya,Bora,sowmya.bora9@yahoo.co.in,Individual,"No. 109, 1st Cross, Velachery",Chennai,600007,2026-03-25
+51,Harinakshi,Gowda,harinakshi.gowda2@yahoo.co.in,Individual,"No. 75, 5th Cross, Tilakwadi",Belagavi,590070,2025-11-23
+52,Shankar,Rao,shankar.rao65@outlook.com,Individual,"No. 216, 17th Cross, Jayanagar 4th Block",Bengaluru,560015,2026-07-07
+53,Agumbe Logistics Ltd.,,legal@agumbelogistics.example,Corporate,"No. 246, 13th Cross, Kadri",Mangaluru,575055,2026-06-01
+54,Krisha,Shenoy,krisha.shenoy13@outlook.com,Individual,"No. 281, 12th Main Road, Banashankari 2nd Stage",Bengaluru,560042,2026-05-26
+55,Mohan,Gade,mohan.gade20@rediffmail.com,Individual,"No. 233, 13th Cross, Sadashivanagar",Tumakuru,572054,2024-03-20
+56,Vihaan,Desai,vihaan.desai53@gmail.com,Individual,"No. 191, 5th Cross, HSR Layout Sector 2",Bengaluru,560072,2026-02-25
+57,Sunitha,Upadhya,sunitha.upadhya72@outlook.com,Individual,"No. 115, 2nd Main Road, Saraswathipuram",Mysuru,570045,2025-06-10
+58,Ranveer,Achar,ranveer.achar19@gmail.com,Individual,"No. 174, 6th Main Road, RT Nagar",Bengaluru,560001,2026-08-19
+59,Krishna,Kattimani,krishna.kattimani87@gmail.com,Individual,"No. 160, 11th Cross, Koramangala 5th Block",Bengaluru,560073,2025-09-16
+60,Geetha,Achar,geetha.achar1@gmail.com,Individual,"No. 57, 10th Cross, Saptapur",Dharwad,580087,2025-07-25

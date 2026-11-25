@@ -1,0 +1,5 @@
+client_id,fname,lname,email,client_type,street,city,pincode,reg_date,violation
+9001,Ramesh,Kumar,ramesh.kumar@@gmail,Individual,"No. 5, 2nd Cross, Jayanagar",Bengaluru,560041,2024-03-10,malformed email address
+9002,Sunitha,Rao,sunitha.rao77@gmail.com,Individual,"No. 18, 4th Main Road, Gokulam",Mysuru,57002,2024-05-02,pincode has 5 digits
+9003,Malnad Agro LLP,,legal@malnadagro.example,Partnership,"No. 2, Kadri",Mangaluru,575002,2025-01-15,"client_type not in {Individual, Corporate}"
+1,Duplicate,Client,legal@kapilatextiles.example,Individual,"No. 1, 1st Cross, Hebbal",Bengaluru,560024,2024-02-01,duplicate client_id (PK) and duplicate email

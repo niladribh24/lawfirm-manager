@@ -1,0 +1,4 @@
+client_id,phone,violation
+9999,+919845012345,FK to non-existent client 9999
+1,+9198450123,phone has 8 digits after +91
+1,9845012345,missing +91 country code

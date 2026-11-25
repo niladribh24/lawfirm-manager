@@ -1,0 +1,4 @@
+party_id,name,party_type,contact,violation
+9001,Tunga Logistics Pvt. Ltd.,Company,+919812345678,"party_type not in {Individual, Organization, State}"
+9002,,Individual,+919812345679,empty party name
+1,Duplicate Party,Individual,+919812345670,duplicate party_id (PK)

@@ -1,0 +1,5 @@
+lawyer_id,bar_id,fname,lname,email,phone,enrollment_date,hourly_rate,supervisor_id,violation
+9001,KAR/288/1998,Arun,Shetty,arun.shetty@legalcms.example,+919900112233,2016-07-01,3000,1,duplicate bar_id
+9002,KAR/7777/2019,Meera,Joshi,meera.joshi@legalcms.example,+919900112234,2019-03-01,0,2,hourly_rate not > 0
+9003,KAR/7778/2001,Vikram,Pai,vikram.pai@legalcms.example,+919900112235,2001-03-01,9000,18,supervisor enrolled later than the supervisee
+9004,KAR-7779-2020,Neha,Kini,neha.kini#legalcms,+919900112236,2020-08-01,2000,1,bad bar_id format and bad email

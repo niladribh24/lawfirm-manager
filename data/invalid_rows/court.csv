@@ -1,0 +1,4 @@
+court_id,court_name,court_type,city,state,violation
+9001,Consumer Disputes Redressal Commission,Tribunal,Bengaluru,Karnataka,court_type not in allowed set
+1,Duplicate Court,High Court,Bengaluru,Karnataka,duplicate court_id (PK)
+9002,,District Court,Udupi,Karnataka,empty court_name

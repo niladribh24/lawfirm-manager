@@ -1,0 +1,5 @@
+invoice_id,payment_no,amount,pay_date,mode,violation
+1,99,25780.00,2023-05-04,NEFT,payment exceeds invoice total
+1,98,-1500.00,2023-05-04,UPI,negative amount
+1,97,100.00,2023-04-29,UPI,pay_date before issue_date
+1,96,100.00,2023-05-04,Bitcoin,mode not in allowed set

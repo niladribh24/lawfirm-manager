@@ -1,0 +1,5 @@
+case_id,court_case_no,title,case_type,status,priority,filing_date,closing_date,client_id,court_id,violation
+9001,O.S. 9001/2024,Ghost vs Nobody,Civil,Open,Low,2024-02-02,,9999,3,FK to non-existent client 9999
+9002,O.S. 9002/2024,A vs B,Civil,Closed,Medium,2024-06-10,2024-03-01,1,3,closing_date before filing_date
+9003,M.C. 9003/2025,C vs D,Family,Open,High,2025-01-10,,2,7,Family case filed in a Magistrate Court
+9004,S.C. 1222/2025,E vs F,Civil,Pending,Low,2025-02-10,,1,3,duplicate court_case_no and status not in allowed set

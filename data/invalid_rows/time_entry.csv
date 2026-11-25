@@ -1,0 +1,5 @@
+entry_id,case_id,lawyer_id,work_date,hours,description,violation
+9001,1,11,2026-11-30,25,Marathon drafting,hours above 24
+9002,1,11,2026-11-30,0.3,Quick call,hours not a multiple of 0.5
+9003,1,11,2026-11-30,-2,Negative time,negative hours
+9004,1,2,2026-11-30,2,Unassigned work,lawyer not assigned to the case

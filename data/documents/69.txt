@@ -1,0 +1,44 @@
+SOFTWARE DEVELOPMENT AGREEMENT
+
+This Software Development Agreement (the "Agreement") is made and executed at Bengaluru on this 1st August 2023 (the "Effective Date")
+
+BY AND BETWEEN:
+Jog Falls Steel Traders LLP, incorporated under the Limited Liability Partnership Act, 2008, having its registered office at No. 220, 13th Cross, Hebbal, Bengaluru - 560091, represented by its Authorised Signatory (hereinafter referred to as the "Developer", which expression shall, unless repugnant to the context, include its successors and permitted assigns) of the ONE PART;
+AND
+Kavya Shetty, aged about 35 years, shop owner, residing at No. 95, 2nd Cross, Whitefield, Bengaluru - 560033 (hereinafter referred to as the "Customer", which expression shall include its successors and permitted assigns) of the OTHER PART.
+
+WHEREAS the Developer and the Customer have agreed that the Developer shall design, develop, deploy and maintain an inventory management system on the terms and conditions set out below;
+NOW THIS AGREEMENT WITNESSETH AS FOLLOWS:
+
+1. SCOPE AND TERM
+The scope of this Agreement is to design, develop, deploy and maintain an inventory management system. This Agreement shall remain in force for a period of 18 months from the Effective Date unless terminated earlier in accordance with its terms.
+2. CONSIDERATION
+The total consideration under this Agreement is Rs. 1,62,00,000/- (Rupees One Crore Sixty Two Lakh only), exclusive of applicable taxes.
+3. PAYMENT TERMS
+The Customer shall pay the amounts due under this Agreement within thirty days of receipt of a valid tax invoice from the Developer. Delayed payments shall carry interest at 9% per annum. Goods and Services Tax shall be payable in addition at the applicable rates.
+4. TERMINATION
+Either party may terminate this Agreement by giving not less than 30 days' prior written notice to the other. Either party may terminate forthwith if the other commits a material breach which remains uncured fifteen days after written notice of such breach.
+5. GOVERNING LAW
+This Agreement shall be governed by and construed in accordance with the laws of India, and subject to the arbitration clause, the courts at Bengaluru shall have exclusive jurisdiction.
+6. ARBITRATION
+Any dispute arising out of or in connection with this Agreement shall be referred to a sole arbitrator appointed by mutual consent under the Arbitration and Conciliation Act, 1996. The seat and venue of arbitration shall be Bengaluru and the language shall be English.
+7. INDEMNITY
+Each party shall indemnify and keep indemnified the other against all losses, claims, damages and expenses arising out of any breach of its representations or obligations, or any negligent act or omission of its employees or agents.
+8. CONFIDENTIALITY
+Each party shall keep confidential all commercial, technical and financial information received from the other and shall not disclose it to any third party without prior written consent. This obligation shall survive termination for a period of three years.
+9. NOTICES
+All notices under this Agreement shall be in writing and sent by registered post or e-mail to the addresses stated above. A party alleging breach shall give the other party not less than 30 days' notice to remedy the same before initiating any proceedings.
+10. ENTIRE AGREEMENT
+This Agreement constitutes the entire understanding between the parties and supersedes all prior discussions. No amendment shall be valid unless made in writing and signed by both parties.
+
+IN WITNESS WHEREOF the parties have signed this Agreement on the day, month and year first above written.
+
+For and on behalf of Jog Falls Steel Traders LLP
+(Developer)
+
+For and on behalf of Kavya Shetty
+(Customer)
+
+WITNESSES:
+1. ____________________
+2. ____________________

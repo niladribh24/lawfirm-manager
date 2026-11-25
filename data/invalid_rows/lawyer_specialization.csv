@@ -1,0 +1,4 @@
+lawyer_id,specialization,violation
+1,Taxation,specialization not in allowed set
+9999,Civil,FK to non-existent lawyer
+2,civil,specialization not in allowed set (case-sensitive enum)

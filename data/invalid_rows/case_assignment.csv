@@ -1,0 +1,4 @@
+case_id,lawyer_id,role,assigned_date,violation
+1,2,Lead,2025-09-22,case would have two Lead lawyers
+1,2,Associate,2025-09-12,assigned_date before filing_date
+1,2,Senior,2025-09-22,"role not in {Lead, Associate}"

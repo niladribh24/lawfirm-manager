@@ -1,0 +1,4 @@
+case_id,party_id,party_role,engagement_date,violation
+1,61,Judge,2025-09-22,party_role not in allowed set
+1,9999,Witness,2025-09-22,FK to non-existent party
+1,61,Witness,2025-08-23,engagement_date before filing_date

@@ -1,0 +1,9 @@
+court_id,court_name,court_type,city,state
+1,Supreme Court of India,Supreme Court,New Delhi,Delhi
+2,High Court of Karnataka,High Court,Bengaluru,Karnataka
+3,"City Civil and Sessions Court, Bengaluru",City Civil Court,Bengaluru,Karnataka
+4,"Principal District and Sessions Court, Mysuru",District Court,Mysuru,Karnataka
+5,"Principal District and Sessions Court, Dharwad",District Court,Dharwad,Karnataka
+6,"Principal Family Court, Bengaluru",Family Court,Bengaluru,Karnataka
+7,"Court of the Additional Chief Metropolitan Magistrate, Bengaluru",Magistrate Court,Bengaluru,Karnataka
+8,"Court of the Principal Civil Judge and JMFC, Mangaluru",Magistrate Court,Mangaluru,Karnataka

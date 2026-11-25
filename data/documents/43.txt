@@ -1,0 +1,40 @@
+SOFTWARE DEVELOPMENT AGREEMENT
+
+This Software Development Agreement (the "Agreement") is made and executed at Bengaluru on this 8th July 2023 (the "Effective Date")
+
+BY AND BETWEEN:
+Lakshmi Bhat, aged about 41 years, teacher, residing at No. 124, 16th Cross, HSR Layout Sector 2, Bengaluru - 560083 (hereinafter referred to as the "Developer", which expression shall, unless repugnant to the context, include its successors and permitted assigns) of the ONE PART;
+AND
+Jog Falls Logistics Pvt. Ltd., incorporated under the Companies Act, 2013, having its registered office at No. 174, 2nd Cross, Vijayanagar 2nd Stage, Mysuru - 570081, represented by its Authorised Signatory (hereinafter referred to as the "Customer", which expression shall include its successors and permitted assigns) of the OTHER PART.
+
+WHEREAS the Developer and the Customer have agreed that the Developer shall design, develop, deploy and maintain an inventory management system on the terms and conditions set out below;
+NOW THIS AGREEMENT WITNESSETH AS FOLLOWS:
+
+1. SCOPE AND TERM
+The scope of this Agreement is to design, develop, deploy and maintain an inventory management system. This Agreement shall remain in force for a period of 18 months from the Effective Date unless terminated earlier in accordance with its terms.
+2. CONSIDERATION
+The total consideration under this Agreement is Rs. 45,00,000/- (Rupees Forty Five Lakh only), exclusive of applicable taxes.
+3. PAYMENT TERMS
+The Customer shall pay the amounts due under this Agreement within thirty days of receipt of a valid tax invoice from the Developer. Delayed payments shall carry interest at 12% per annum. Goods and Services Tax shall be payable in addition at the applicable rates.
+4. ARBITRATION
+Any dispute arising out of or in connection with this Agreement shall be referred to a sole arbitrator appointed by mutual consent under the Arbitration and Conciliation Act, 1996. The seat and venue of arbitration shall be Bengaluru and the language shall be English.
+5. CONFIDENTIALITY
+Each party shall keep confidential all commercial, technical and financial information received from the other and shall not disclose it to any third party without prior written consent. This obligation shall survive termination for a period of three years.
+6. INDEMNITY
+Each party shall indemnify and keep indemnified the other against all losses, claims, damages and expenses arising out of any breach of its representations or obligations, or any negligent act or omission of its employees or agents.
+7. NOTICES
+All notices under this Agreement shall be in writing and sent by registered post or e-mail to the addresses stated above. A party alleging breach shall give the other party not less than 90 days' notice to remedy the same before initiating any proceedings.
+8. ENTIRE AGREEMENT
+This Agreement constitutes the entire understanding between the parties and supersedes all prior discussions. No amendment shall be valid unless made in writing and signed by both parties.
+
+IN WITNESS WHEREOF the parties have signed this Agreement on the day, month and year first above written.
+
+For and on behalf of Lakshmi Bhat
+(Developer)
+
+For and on behalf of Jog Falls Logistics Pvt. Ltd.
+(Customer)
+
+WITNESSES:
+1. ____________________
+2. ____________________

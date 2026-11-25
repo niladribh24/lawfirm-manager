@@ -1,0 +1,42 @@
+/* Design tokens live in tailwind.config.js; this file holds the reusable component classes. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-slate-50 text-slate-900 antialiased; font-feature-settings: "cv11", "ss01"; }
+  body { @apply text-sm leading-6; }
+  /* visible keyboard focus everywhere (mouse clicks don't show it) */
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-white; }
+  ::selection { @apply bg-brand-100 text-brand-900; }
+}
+
+@layer components {
+  /* type scale */
+  .page-title    { @apply text-2xl font-semibold tracking-tight text-slate-900; }
+  .page-subtitle { @apply mt-1 text-sm text-slate-600; }
+  .section-title { @apply text-base font-semibold text-slate-900; }
+
+  /* surfaces */
+  .card  { @apply rounded-xl border border-slate-200 bg-white shadow-card; }
+
+  /* forms */
+  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm
+           placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100
+           disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .input-error { @apply border-red-400 focus:border-red-500 focus:ring-red-100; }
+
+  /* tables: sticky header, hover rows, right-aligned numbers */
+  .th  { @apply sticky top-0 z-10 bg-slate-50 px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-600; }
+  .td  { @apply px-4 py-3 text-sm text-slate-700; }
+  .num { @apply text-right tabular-nums; }
+
+  .link { @apply font-medium text-brand-600 hover:text-brand-700 hover:underline; }
+  .skeleton { @apply animate-pulse rounded-md bg-slate-200/70; }
+}
+
+/* ts_headline matches */
+mark { @apply rounded bg-amber-100 px-0.5 text-slate-900; }

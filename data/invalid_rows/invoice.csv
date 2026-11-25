@@ -1,0 +1,5 @@
+invoice_id,case_id,client_id,period_start,period_end,issue_date,due_date,subtotal,gst_amount,total_amount,status,violation
+9001,1,32,2025-02-01,2025-02-28,2025-03-02,2025-04-01,-5000.00,-900.00,-5900.00,Unpaid,negative amount
+9002,1,32,2025-02-01,2025-02-28,2025-03-02,2025-04-01,10000.00,1200.00,11200.00,Unpaid,gst_amount is not 18% of subtotal
+9003,1,32,2025-02-01,2025-02-28,2025-03-02,2025-03-20,10000.00,1800.00,11800.00,Unpaid,due_date is not issue_date + 30
+9004,1,9999,2025-02-01,2025-02-28,2025-03-02,2025-04-01,10000.00,1800.00,11800.00,Unpaid,FK to non-existent client (and not the case's client)

@@ -1,0 +1,62 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: legal_cms_db
+    restart: unless-stopped
+    env_file: .env                     # POSTGRES_* for the server, APP_DB_PASSWORD for db/04_security.sql
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-legal_cms}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro   # 01_schema.sql .. 06_indexes.sql run once, in order, on first start
+      - ./data:/data:ro                       # CSVs for scripts/load_data.sh and tests
+      - ./tests:/tests:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # FastAPI backend - for later use. Not needed for development (`make api` runs it locally).
+  # Behind a profile so `docker compose up` / scripts/db.sh keep starting only the database:
+  #   docker compose --profile api up -d --build
+  api:
+    profiles: ["api"]
+    build: ./api
+    container_name: legal_cms_api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:                        # only what the API needs - never the owner password
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-legal_cms}
+      APP_DB_USER: ${APP_DB_USER:-app_api}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "8000:8000"
+
+  # React front end (nginx serving web/dist, proxying /api -> api:8000) - for later use.
+  #   docker compose --profile api --profile web up -d --build      -> http://localhost:5173
+  web:
+    profiles: ["web"]
+    build:                       # repo root as context: the Help page bundles docs/USER_GUIDE.md
+      context: .
+      dockerfile: web/Dockerfile
+    container_name: legal_cms_web
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:

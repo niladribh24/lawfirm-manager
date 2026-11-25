@@ -1,0 +1,101 @@
+case_id,court_case_no,title,case_type,status,priority,filing_date,closing_date,client_id,court_id
+1,S.C. 1222/2025,State of Karnataka vs Mohini Buch,Criminal,Adjourned,Urgent,2025-09-22,,32,4
+2,C.C. 21404/2024,State of Karnataka vs Mohan Gade,Criminal,Closed,Medium,2024-04-08,2025-02-03,55,8
+3,Crl.P. 1662/2025,Geetha Achar vs State of Karnataka,Criminal,In Progress,Medium,2025-09-01,,60,2
+4,S.C. 168/2026,State of Karnataka vs Bachittar Desai,Criminal,In Progress,High,2026-02-20,,38,4
+5,S.C. 1274/2026,State of Karnataka vs Pradeep Rao,Criminal,In Progress,High,2026-08-31,,25,4
+6,S.C. 1288/2026,State of Karnataka vs Yahvi Kulkarni,Criminal,Adjourned,High,2026-06-08,,32,4
+7,O.S. 894/2025,Veda Yadav vs Bhavana Hiremath,Civil,In Progress,High,2025-09-29,,7,5
+8,S.C. 880/2026,State of Karnataka vs Ekbal Bhat,Criminal,Adjourned,High,2026-08-06,,56,5
+9,O.S. 1444/2026,Krishna Poojary vs Nagaraj Hegde,Civil,In Progress,Medium,2026-08-31,,6,3
+10,H.R.C. 647/2026,Kapila Textiles Private Limited vs Lekha Joshi,Property,In Progress,Low,2026-05-15,,1,4
+11,R.F.A. 1336/2025,Tunga Packaging Ltd. vs Kaveri Textiles Private Limited,Civil,Closed,Low,2025-09-08,2026-06-29,40,2
+12,M.C. 995/2023,Sachin Angadi vs Shobha Murthy,Family,Closed,High,2023-03-29,2024-08-23,29,6
+13,C.C. 11741/2026,State of Karnataka vs Shobha Rai,Criminal,In Progress,High,2026-03-03,,36,8
+14,R.F.A. 733/2026,Raagini Bhat vs Yatin Bhat,Civil,In Progress,Medium,2026-02-28,,46,2
+15,O.S. 8908/2026,Sharavathi Housing Finance Private Limited vs Krishna Kattimani,Civil,In Progress,Medium,2026-07-20,,59,4
+16,H.R.C. 3594/2026,Kapila Textiles Private Limited vs Varada Housing Finance Ltd.,Property,Open,Urgent,2026-07-07,,1,5
+17,C.C. 2974/2025,State of Karnataka vs Jyothi Murthy,Criminal,Adjourned,High,2025-09-22,,11,7
+18,O.S. 7132/2026,Kudremukh Hospitality Private Limited vs Chamundi Auto Components Ltd.,Property,Adjourned,High,2026-08-10,,37,5
+19,C.C. 19819/2026,State of Karnataka vs Krishna Kattimani,Criminal,In Progress,High,2026-08-15,,59,7
+20,G&WC 228/2025,Sowmya Poojary vs Venkatesh Poojary,Family,Closed,Urgent,2025-11-13,2026-06-08,39,6
+21,O.S. 7557/2026,Umesh Bora vs Sowmya Bora,Property,In Progress,Medium,2026-04-01,,50,5
+22,Crl.P. 3387/2025,Vasana Kamath vs State of Karnataka,Criminal,Closed,Medium,2025-01-25,2025-12-12,41,2
+23,O.S. 7517/2025,Anya Kini vs Bhadra Realty LLP,Civil,Adjourned,Medium,2025-12-27,,4,5
+24,C.A. 1509/2026,Ranveer Achar vs Jog Falls Steel Traders LLP,Civil,In Progress,Urgent,2026-08-27,,58,1
+25,C.A. 1829/2026,Anitha Pathak vs Jog Falls Steel Traders LLP,Civil,In Progress,Low,2026-03-02,,22,1
+26,H.R.C. 2495/2026,Chamundi Packaging LLP vs Daksh Memon,Property,Open,Low,2026-06-22,,9,3
+27,G&WC 522/2026,Pooja Lalla vs Vinay Hiremath,Family,Adjourned,Low,2026-02-09,,3,6
+28,M.C. 1536/2023,Utkarsh Aggarwal vs Asha Kini,Family,Closed,Medium,2023-08-17,2025-01-06,12,6
+29,G&WC 407/2026,Srinivas Yadav vs Veda Yadav,Family,Open,Medium,2026-09-28,,7,6
+30,O.S. 3212/2026,Shobha Achar vs Zashil Shetty,Property,Open,Medium,2026-09-07,,33,3
+31,O.S. 4413/2026,Harinakshi Gowda vs Zehaan Cherian,Civil,In Progress,Medium,2026-01-05,,51,3
+32,H.R.C. 542/2023,Kaveri Textiles Private Limited vs Hoysala Agro Foods Ltd.,Property,Closed,Urgent,2023-10-30,2024-08-12,40,5
+33,Com.O.S. 280/2026,Jog Falls Logistics Pvt. Ltd. vs Nandi Hills Realty LLP,Civil,In Progress,Medium,2026-06-18,,49,4
+34,S.C. 325/2026,State of Karnataka vs Shobha Achar,Criminal,Open,Medium,2026-07-10,,33,5
+35,O.S. 9133/2025,Harinakshi Gowda vs Jog Falls Logistics Pvt. Ltd.,Civil,In Progress,Medium,2025-12-01,,51,3
+36,H.R.C. 1287/2025,Nandi Hills Realty Ltd. vs Netravati Builders and Developers Ltd.,Property,Adjourned,High,2025-08-28,,5,4
+37,Com.O.S. 1537/2026,Deccan Crest Packaging Pvt. Ltd. vs Hoysala Agro Foods Ltd.,Civil,In Progress,High,2026-07-31,,30,3
+38,R.F.A. 1924/2026,Meghana Angadi vs Kaveri Agro Foods LLP,Civil,Adjourned,Low,2026-04-27,,26,2
+39,M.C. 2482/2024,Anya Kini vs Aadi Naik,Family,Closed,Medium,2024-09-02,2025-09-18,4,6
+40,S.C. 911/2026,State of Karnataka vs Krisha Shenoy,Criminal,Open,High,2026-06-17,,54,4
+41,O.S. 1735/2023,Santosh Hiremath vs Sharavathi Housing Finance Private Limited,Civil,Closed,High,2023-04-13,2024-02-06,10,3
+42,Crl.P. 1950/2025,Diya Radhakrishnan vs State of Karnataka,Criminal,Closed,Urgent,2025-09-26,2026-10-17,13,2
+43,C.C. 23959/2024,State of Karnataka vs Shivakumar Gowda,Criminal,Closed,High,2024-01-08,2025-08-11,4,8
+44,C.C. 23908/2026,State of Karnataka vs Krishna Kattimani,Criminal,In Progress,Medium,2026-02-17,,59,7
+45,C.C. 15206/2025,State of Karnataka vs Shankar Kaul,Criminal,In Progress,Medium,2025-11-24,,34,7
+46,R.S.A. 1046/2025,Shobha Achar vs Umesh Achar,Property,Closed,Low,2025-07-01,2026-07-22,33,2
+47,O.S. 1289/2026,Veda Yadav vs Bakhshi Shenoy,Civil,Open,Medium,2026-11-11,,7,4
+48,H.R.C. 2395/2026,Mohan Kadakia vs Sharavathi Housing Finance Private Limited,Property,Adjourned,Medium,2026-06-26,,47,3
+49,C.C. 26244/2026,State of Karnataka vs Prakash Dass,Criminal,In Progress,Medium,2026-04-22,,8,7
+50,Com.O.S. 71/2026,Kaveri Textiles Private Limited vs Bhadra Realty LLP,Civil,Adjourned,High,2026-08-03,,40,3
+51,O.S. 8642/2023,Kapila Realty Ltd. vs Suresh Naik,Civil,Closed,Medium,2023-07-31,2024-02-29,19,3
+52,C.C. 7404/2026,State of Karnataka vs Shobha Achar,Criminal,In Progress,High,2026-07-07,,33,8
+53,C.C. 14284/2026,State of Karnataka vs Nagaraj Hegde,Criminal,In Progress,High,2026-06-05,,6,8
+54,C.C. 26258/2026,State of Karnataka vs Suma Reddy,Criminal,In Progress,Medium,2026-08-06,,35,7
+55,R.S.A. 460/2025,Asha Kini vs Varada Constructions LLP,Property,Adjourned,Medium,2025-11-18,,12,2
+56,O.S. 7648/2025,Tunga Packaging Ltd. vs Sunitha Upadhya,Civil,Adjourned,High,2025-07-03,,57,4
+57,M.C. 154/2025,Ryan Gowdar vs Kavya Gowdar,Family,Closed,High,2025-10-06,2026-06-01,18,6
+58,O.S. 8590/2026,Prathibha Rao vs Netravati Hospitality LLP,Property,Open,Medium,2026-07-15,,25,5
+59,Com.O.S. 1526/2025,Arkavathy Logistics Private Limited vs Tunga Packaging Private Limited,Civil,In Progress,Medium,2025-11-24,,43,5
+60,M.C. 3761/2026,Bhavana Swamy vs Umesh Swamy,Family,Open,High,2026-10-23,,14,6
+61,O.S. 8635/2025,Chandresh Gowda vs Netravati Hospitality LLP,Property,Adjourned,Urgent,2025-12-22,,35,3
+62,O.S. 568/2026,Chamundi Auto Components Ltd. vs Shimsha Agro Foods Private Limited,Property,In Progress,Low,2026-03-03,,37,3
+63,Com.O.S. 1618/2023,Nandi Hills Realty Ltd. vs Jog Falls Realty Private Limited,Civil,Closed,Medium,2023-01-19,2023-09-21,5,3
+64,R.F.A. 330/2023,Kudremukh Hospitality Private Limited vs Kodagu Infra Projects Ltd.,Civil,Closed,Low,2023-07-12,2024-08-29,42,2
+65,Crl.P. 649/2025,Sunil Kari vs State of Karnataka,Criminal,In Progress,Medium,2025-12-02,,31,2
+66,O.S. 9259/2026,Diya Radhakrishnan vs Advaith Karpe,Civil,In Progress,Medium,2026-06-25,,13,3
+67,M.C. 1163/2026,Balveer Memon vs Suma Memon,Family,In Progress,Low,2026-08-24,,15,6
+68,Com.O.S. 1133/2024,Jog Falls Steel Traders LLP vs Chamundi Packaging LLP,Civil,Closed,Low,2024-06-28,2025-07-29,9,4
+69,O.S. 9112/2024,Shankar Kaul vs Bhadra Realty LLP,Property,Closed,Urgent,2024-10-07,2025-09-29,34,4
+70,Crl.P. 5020/2026,Sowmya Bora vs State of Karnataka,Criminal,Open,Medium,2026-08-13,,50,2
+71,R.F.A. 1819/2026,Shankar Rao vs Sharavathi Housing Finance Private Limited,Civil,Open,Medium,2026-07-08,,52,2
+72,O.S. 2873/2026,Mohan Gade vs Harish Gowdar,Property,Adjourned,Urgent,2026-02-23,,55,4
+73,O.S. 8731/2025,Reva Kamath vs Varada Housing Finance Ltd.,Civil,Closed,Low,2025-07-16,2026-11-02,45,4
+74,M.C. 2359/2026,Inaya Naik vs Siddharth Naik,Family,In Progress,High,2026-01-08,,23,6
+75,O.S. 5162/2026,Vihaan Desai vs Varada Housing Finance Ltd.,Property,In Progress,High,2026-04-10,,56,3
+76,Crl.P. 2296/2026,Liam Kattimani vs State of Karnataka,Criminal,In Progress,High,2026-09-12,,38,2
+77,O.S. 8570/2023,Naveen Zacharia vs Kavya Shetty,Civil,Closed,Urgent,2023-04-22,2024-05-16,27,3
+78,C.C. 10594/2025,State of Karnataka vs Dominic Murthy,Criminal,Closed,Medium,2025-05-09,2025-11-03,11,7
+79,Com.O.S. 1729/2026,Jog Falls Packaging Private Limited vs Vritti Kibe,Civil,Open,Low,2026-09-17,,17,3
+80,R.F.A. 2088/2025,Lakshmi Bhat vs Jog Falls Logistics Pvt. Ltd.,Civil,Closed,Medium,2025-01-16,2026-03-28,24,2
+81,O.S. 5636/2026,Suresh Naik vs Bhadra Realty LLP,Civil,Adjourned,Urgent,2026-09-21,,19,3
+82,R.F.A. 1023/2025,Sowmya Gowda vs Krishna Kattimani,Civil,Closed,Medium,2025-10-14,2026-07-24,59,2
+83,O.S. 1526/2025,Jog Falls Steel Traders LLP vs Kavya Shetty,Civil,In Progress,Medium,2025-12-01,,27,3
+84,C.C. 4818/2026,State of Karnataka vs Lakshmi Nayak,Criminal,In Progress,Medium,2026-01-10,,48,7
+85,S.C. 1062/2026,State of Karnataka vs Geetha Achar,Criminal,Adjourned,High,2026-04-17,,60,4
+86,Com.O.S. 1665/2026,Raagini Joshi vs Agumbe Logistics Ltd.,Civil,Adjourned,High,2026-07-01,,53,3
+87,O.S. 7717/2026,Raagini Bhat vs Kapila Realty Ltd.,Civil,In Progress,Medium,2026-08-13,,46,3
+88,S.C. 321/2026,State of Karnataka vs Prathibha Rao,Criminal,Open,High,2026-08-25,,25,4
+89,G&WC 62/2024,Reva Kamath vs Chandrashekar Pai,Family,Closed,Low,2024-11-30,2026-02-13,45,6
+90,Com.O.S. 1318/2023,Jog Falls Realty Private Limited vs Jog Falls Packaging Private Limited,Civil,Closed,Low,2023-02-18,2023-11-10,17,4
+91,Crl.P. 1294/2023,Bhavya Bath vs State of Karnataka,Criminal,Closed,Medium,2023-03-13,2023-09-15,28,2
+92,H.R.C. 881/2026,Sharavathi Realty Pvt. Ltd. vs Bhadra Realty LLP,Property,Open,Low,2026-08-28,,21,3
+93,Crl.P. 8110/2026,Mohan Kadakia vs State of Karnataka,Criminal,Adjourned,High,2026-02-02,,47,2
+94,M.C. 821/2026,Rajata Gaba vs Vinay Gaba,Family,Adjourned,Medium,2026-08-14,,44,6
+95,H.R.C. 2036/2023,Agumbe Electricals Ltd. vs Deepa Sami,Property,Closed,Medium,2023-03-01,2023-09-11,20,5
+96,O.S. 6219/2026,Tunga Packaging Ltd. vs Krisha Shenoy,Civil,Open,Low,2026-07-30,,54,3
+97,O.S. 7811/2023,Gururaj Krish vs Sahyadri Electricals LLP,Property,Closed,High,2023-03-24,2023-11-22,16,4
+98,G&WC 655/2023,Praneel Rao vs Vaishnavi Rao,Family,Closed,High,2023-03-24,2024-07-09,2,6
+99,M.C. 637/2025,Pradeep Reddy vs Kavya Gowdar,Family,In Progress,Low,2025-05-26,,18,6
+100,G&WC 808/2024,Jyothi Murthy vs Ramesh Desai,Family,Closed,High,2024-08-13,2025-07-12,11,6
