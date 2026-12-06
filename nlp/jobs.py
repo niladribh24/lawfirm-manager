@@ -8,8 +8,12 @@ Each document takes three short transactions, every one opened with the caller's
     3. save_nlp_analysis(doc, version, json)   new analysis_no, Processing -> Done
        or fail_document_analysis(doc, error)   Processing -> Failed with the message
 
-Used by scripts/nlp_run.py (`make nlp-run`, admin context) and by the API after an upload
-(the uploader's own context, so a lawyer can only analyse documents of their own cases).
+Used by scripts/nlp_run.py (`make nlp-run`, admin context) and by the API after an upload or a
+re-analyse request (the requesting user's own context, so a lawyer can only analyse documents of
+their own cases: _nlp_document_for_write() checks _case_writable() for that context).
+
+A worker that dies mid-run leaves its document in Processing. reclaim_stale() (admin) moves runs
+older than NLP_STALE_MINUTES back to Pending; `make nlp-run` and the API's startup sweep call it.
 """
 from __future__ import annotations
 
@@ -66,6 +70,17 @@ def _fail(conn: Connection, set_context: SetContext, doc_id: int, message: str) 
         set_context(conn)
         conn.execute("SELECT fail_document_analysis(%s, %s)", (doc_id, message[:2000]))
     return "Failed"
+
+
+def reclaim_stale(conn: Connection, set_context: SetContext, minutes: int) -> list[int]:
+    """Processing for longer than `minutes` -> Pending (needs an admin context). Returns the doc_ids."""
+    with conn.transaction():
+        set_context(conn)
+        rows = conn.execute("SELECT reclaim_stale_analyses(%s) AS doc_id", (minutes,)).fetchall()
+    ids = sorted(r["doc_id"] if isinstance(r, dict) else r[0] for r in rows)
+    if ids:
+        log.warning("reclaimed %s stale analysis run(s) (Processing > %s min): %s", len(ids), minutes, ids)
+    return ids
 
 
 def pending_ids(conn: Connection, set_context: SetContext, limit: int | None = None) -> list[int]:

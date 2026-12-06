@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from .analysis import start_workers, stop_workers
 from .config import get_settings
 from .db import close_pool, open_pool
 from .errors import install_error_handlers
@@ -19,7 +20,9 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     open_pool()
+    start_workers()          # NLP: load spaCy once in this process + reclaim stale Processing runs
     yield
+    stop_workers()
     close_pool()
 
 

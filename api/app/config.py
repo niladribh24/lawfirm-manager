@@ -31,6 +31,9 @@ class Settings(BaseSettings):
 
     max_upload_bytes: int = 10 * 1024 * 1024
     nlp_on_upload: bool = True                              # analyse each upload in a background task
+    nlp_workers: int = Field(2, ge=1, le=8)                 # analysis threads in the API process
+    nlp_stale_minutes: int = Field(5, ge=1)                 # a Processing run older than this is reclaimed
+    nlp_run_as: str = "admin.office"                        # admin login for `make nlp-run` and the startup sweep
     login_max_failures: int = 5
     login_lock_minutes: int = 15
     page_size_max: int = Field(100, ge=1)
