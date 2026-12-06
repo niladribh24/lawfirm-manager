@@ -1,0 +1,28 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement is made at Mysuru on the 4th day of March 2024
+
+Between
+
+Nilgiri Data Systems LLP, a limited liability partnership with its office at 18, Hunsur Road, Mysuru (the "Service Provider")
+
+And
+
+Coorg Coffee Collective Pvt. Ltd., a company having its registered office at 7 Main Road, Madikeri (the "Client")
+
+Clause 1 - Scope of Services. The Service Provider shall host and maintain the Client's order management software.
+
+Clause 2 - Fees and Invoicing. The Client shall pay a monthly fee of Rs. 1,20,000 within 15 days of each invoice.
+
+Clause 3 - Confidential Information. Each party shall keep the other's business information secret during the term and for two years thereafter.
+
+Clause 4 - Ending the Agreement. Either party may end this Agreement by giving sixty days' written notice.
+
+Clause 5 - Disputes. Any dispute shall be referred to a sole arbitrator under the Arbitration and Conciliation Act, 1996, seated at Bengaluru.
+
+Clause 6 - Law and Courts. This Agreement is governed by the laws of India and the courts at Mysuru alone shall have jurisdiction.
+
+The first invoice falls due on 1 April 2024.
+
+Signed for Nilgiri Data Systems LLP          Signed for Coorg Coffee Collective Pvt. Ltd.
+(Partner)                                     (Director)

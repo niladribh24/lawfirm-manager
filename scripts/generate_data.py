@@ -2630,7 +2630,10 @@ def write_csv(path, cols, rows):
 
 
 OUT.mkdir(exist_ok=True)
+HAND_WRITTEN = {"nlp_robustness", "nlp_robustness.jsonl"}   # not generated: the NLP robustness set
 for child in OUT.iterdir():          # clear contents (not the folder itself: it may be open / the cwd)
+    if child.name in HAND_WRITTEN:
+        continue
     shutil.rmtree(child) if child.is_dir() else child.unlink()
 for sub in ("csv", "documents", "invalid_rows"):
     (OUT / sub).mkdir(parents=True)

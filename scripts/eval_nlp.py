@@ -4,7 +4,11 @@
     python scripts/eval_nlp.py --write-doc        # ... and write docs/nlp_evaluation.md   (make nlp-eval)
     python scripts/eval_nlp.py --errors           # per-document mistakes, DEV SPLIT ONLY (for tuning rules)
 
-This is the ONLY program that opens nlp_gold.jsonl; the extractor never sees it.
+This is the ONLY program that opens nlp_gold.jsonl and nlp_robustness.jsonl; the extractor never sees them.
+
+Robustness set: data/nlp_robustness.jsonl + data/nlp_robustness/*.txt, six short documents written by
+hand in layouts, phrasing and citation styles the generator does not use. Scored separately, never
+used for tuning (their mistakes are listed in the doc as an error analysis, not fixed).
 
 Split (deterministic, by doc_id): test = doc_id % 11 in {0, 3, 6, 9}  -> 57 docs, dev = the other 101.
 Rules were tuned while looking at dev scores only; test is the headline number.
@@ -19,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -29,6 +34,7 @@ sys.path.insert(0, str(ROOT))
 from nlp.extract import EXTRACTOR_VERSION, analyse, model_version  # noqa: E402
 
 GOLD = ROOT / "data" / "nlp_gold.jsonl"
+ROBUST = ROOT / "data" / "nlp_robustness.jsonl"
 DOCS = ROOT / "data" / "documents"
 OUT = ROOT / "docs" / "nlp_evaluation.md"
 TODAY = date(2026, 11, 30)          # the dataset's pinned app.today (only affects deadline status, not scoring)
@@ -43,11 +49,16 @@ def norm(s: str) -> str:
     return " ".join(s.split()).strip(" .,;:").casefold()
 
 
+def norm_section(s: str) -> str:
+    """Provisions compare by name: "S. 138", "Sec. 138", "u/s 138" all read "section 138"."""
+    return re.sub(r"^(?:sec\.|s\.|u/ss?\.?)\s*", "section ", norm(s))
+
+
 def predicted_sets(r: dict) -> dict[str, set[str]]:
     return {
         "parties": {norm(p["name"]) for p in r["parties"]},
         "dates": {d["date"] for d in r["dates"]},
-        "sections": {norm(s["text"]) for s in r["sections"]},
+        "sections": {norm_section(s["text"]) for s in r["sections"]},
         "citations": {norm(c["text"]) for c in r["citations"]},
         "clauses": {norm(c["type"]) for c in r["clauses"] if c["type"]},
     }
@@ -57,7 +68,7 @@ def gold_sets(g: dict) -> dict[str, set[str]]:
     return {
         "parties": {norm(p) for p in g["parties"]},
         "dates": set(g["dates"]),
-        "sections": {norm(s) for s in g["sections"]},
+        "sections": {norm_section(s) for s in g["sections"]},
         "citations": {norm(c) for c in g["citations"]},
         "clauses": {norm(c) for c in g["clauses"]},
     }
@@ -77,13 +88,18 @@ def upload_dates() -> dict[int, str]:
         return {int(r["doc_id"]): r["upload_date"] for r in csv.DictReader(f)}
 
 
-def evaluate(golds: list[dict], show_errors: bool = False) -> dict:
+def evaluate(golds: list[dict], show_errors: bool = False, robustness: bool = False) -> dict:
     counts = {f: [0, 0, 0] for f in (*SET_FIELDS, "deadline")}
     type_ok = urg_ok = 0
-    uploaded = upload_dates()
+    uploaded = None if robustness else upload_dates()
+    listing = []
     for g in golds:
-        text = (DOCS / f"{g['doc_id']}.txt").read_text(encoding="utf-8")
-        r = analyse(text, TODAY, received_on=uploaded[g["doc_id"]])
+        if robustness:
+            text = (ROOT / "data" / g["file"]).read_text(encoding="utf-8")
+            r = analyse(text, TODAY, received_on=g["received_on"])
+        else:
+            text = (DOCS / f"{g['doc_id']}.txt").read_text(encoding="utf-8")
+            r = analyse(text, TODAY, received_on=uploaded[g["doc_id"]])
         ps, gs = predicted_sets(r), gold_sets(g)
         errs = []
         for f in SET_FIELDS:
@@ -110,11 +126,12 @@ def evaluate(golds: list[dict], show_errors: bool = False) -> dict:
         type_ok += label == g["case_type"]
         if label != g["case_type"]:
             errs.append(f"  case_type: predicted {label} {r['case_type']['scores']} gold {g['case_type']}")
-        if show_errors and errs:
-            print(f"doc {g['doc_id']} ({g['doc_type']}, {g['case_type']})")
-            print("\n".join(errs))
+        if errs:
+            listing.append(f"doc {g.get('doc_id', g.get('id'))} ({g['doc_type']}, {g['case_type']})\n" + "\n".join(errs))
+            if show_errors:
+                print(listing[-1])
     n = len(golds)
-    return {"n": n, "fields": {f: prf(*c) + tuple(c) for f, c in counts.items()},
+    return {"n": n, "fields": {f: prf(*c) + tuple(c) for f, c in counts.items()}, "errors": listing,
             "case_type_acc": type_ok / n, "urgency_acc": urg_ok / n, "type_ok": type_ok, "urg_ok": urg_ok}
 
 
@@ -145,10 +162,16 @@ def main() -> int:
     rd, rt = evaluate(dev), evaluate(test)
     print(f"extractor {model_version()}\n")
     print(f"TEST split ({rt['n']} documents) - headline\n{table(rt)}\n")
-    print(f"DEV split ({rd['n']} documents) - used for tuning\n{table(rd)}")
+    print(f"DEV split ({rd['n']} documents) - used for tuning\n{table(rd)}\n")
+    robust = [json.loads(line) for line in ROBUST.read_text(encoding="utf-8").splitlines() if line.strip()]
+    rr = evaluate(robust, robustness=True)
+    print(f"ROBUSTNESS set ({rr['n']} hand-written documents) - never tuned on\n{table(rr)}\n")
+    print("\n".join(rr["errors"]))
     if args.write_doc:
         OUT.write_text(DOC_TEMPLATE.format(version=model_version(), ext=EXTRACTOR_VERSION, nt=rt["n"], nd=rd["n"],
-                                           test=table(rt), dev=table(rd)), encoding="utf-8")
+                                           test=table(rt), dev=table(rd), nr=rr["n"], robust=table(rr),
+                                           robust_errors="\n\n".join(rr["errors"]) or "(none)"),
+                       encoding="utf-8")
         print(f"\nwrote {OUT.relative_to(ROOT)}")
     return 0
 
@@ -186,6 +209,56 @@ descriptors, upper-case numbered clause headings, SCC-style citations). Real fil
 ## Dev split (used for tuning)
 
 {dev}
+
+## Robustness set (out-of-template, never tuned on)
+
+Six short documents written by hand (`data/nlp_robustness/r1..r6.txt`: 2 civil, 2 criminal,
+1 property, 1 family) in layouts, phrasing and citation styles the generator does not use, annotated
+by hand in `data/nlp_robustness.jsonl` before the extractor was run on them. The rules were **not**
+changed after seeing these results. Same scoring as above, except that `received_on` in the
+annotation stands in for `document.upload_date`. Provisions are compared by name, so `S. 138`,
+`Sec. 138` and `u/s 138` all read `Section 138` (this changes no dev/test score). With 6 documents
+each number moves a lot per mistake; read the error list, not the decimals.
+
+{robust}
+
+### Error analysis
+
+What broke is layout-specific rules. Citations survive best because Indian reporter formats are
+standard; everything that depended on the generator's layout dropped.
+
+* **Clauses (0/5).** The generator writes contract clauses as numbered UPPER-CASE headings
+  (`7. TERMINATION`); r1 uses `Clause 4 - Ending the Agreement.` in sentence case. The heading rule
+  never fires, and even if it did, "Ending the Agreement" and "Law and Courts" carry none of the
+  keywords (`TERMINAT`, `GOVERNING LAW` ...). Clause *types* need keyword rules over the clause body,
+  not just the heading.
+* **Parties (P 0.38 / R 0.42).** The party rules look for the generator's descriptors
+  (`Name, aged about ...`, `... PETITIONER` lines). Failures: names inside a party block that starts
+  with `1. Shri` or `M/s` (r2, r3); a letter addressed to `Mr. Arvind Shenoy` without `To,` and a
+  client named as `our client Smt. ...` (r5); cause-title names absorbing the honorific and the role
+  word across a run of spaces (`Smt. Shalini D'Souza Petitioner`, r6). Precision suffers because
+  every `A v. B` not followed by a citation on the same line is taken as the cause title, so
+  precedents cited in a different order (`Premraj Mundra v. Md. Manech Gazi, AIR ...` split badly;
+  `Sanjay Chandra v. CBI [(2012) ...]` with a square bracket) become parties, and the NER fallback
+  picked up a place (`Hubballi`).
+* **Sections (R 0.42).** `u/s`, `u/ss` and lower-case `s.` are not recognised heads; upper-case
+  `UNDER SECTION 200 OF THE CODE ...` fails the case-sensitive act pattern; `BNS`/`BNSS` with a
+  sub-clause list (`u/ss 318(4) and 61(2) of the BNS`) is missed entirely.
+* **Dates (R 0.96).** Only `11-Sep-2024` (hyphens around a month name) was missed.
+* **Deadlines and urgency.** Obligations phrased without a trigger phrase (`falls due on`,
+  `by 5 p.m. on 30 June 2024`) are not found; `within one week from today` has no explicit date,
+  and the extractor does not compute one from the order's date. Both urgency misses follow from
+  the missed deadlines.
+* **Case type (5/6).** r6 is a maintenance order under Section 144 BNSS / Section 125 Cr.P.C. in
+  a Family Court. The statute weights (criminal procedure +3) outvote the family keywords
+  (`maintenance`, `wife`, `minor`). Maintenance is family law heard under criminal procedure, so a
+  court-name rule (`FAMILY COURT` -> Family) would need to outrank statutes.
+
+Per-document mistakes (generated):
+
+```
+{robust_errors}
+```
 """
 
 if __name__ == "__main__":
