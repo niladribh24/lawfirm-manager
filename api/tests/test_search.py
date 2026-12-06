@@ -1,3 +1,5 @@
+from app.routers import search
+
 from .conftest import assert_error
 
 
@@ -35,3 +37,29 @@ def test_search_input_is_parameterised(client, admin):
 
 def test_search_validation(client, admin):
     assert_error(client.get("/search?q=a", headers=admin), 422, "api")
+    assert_error(client.get("/search?q=arbitration&mode=other", headers=admin), 422, "api")
+
+
+def test_semantic_search_obeys_case_visibility(client, conn, admin, client_user, monkeypatch):
+    user, headers = client_user
+    vector = [1.0] + [0.0] * 383
+    monkeypatch.setattr(search, "embed", lambda _: vector)
+    with conn.transaction():
+        conn.execute("SELECT set_app_context('admin', 1)")
+        rows = conn.execute("""
+            SELECT min(doc_id) FILTER (WHERE client_id = %s) AS visible,
+                   min(doc_id) FILTER (WHERE client_id <> %s) AS hidden
+            FROM document JOIN legal_case USING (case_id)
+            """, (user.client_id, user.client_id)).fetchone()
+        assert rows["visible"] and rows["hidden"]
+        conn.execute("UPDATE document SET embedding = NULL")
+        conn.execute("UPDATE document SET embedding = %s::real[]::vector WHERE doc_id IN (%s, %s)",
+                     (vector, rows["visible"], rows["hidden"]))
+
+    query = {"q": "agreement terms", "mode": "semantic", "limit": 2}
+    for token, expected in ((admin, sorted(rows.values())), (headers, [rows["visible"]])):
+        response = client.get("/search", params=query, headers=token)
+        assert response.status_code == 200, response.text
+        docs = response.json()["documents"]
+        assert [d["doc_id"] for d in docs] == expected
+        assert all(d["rank"] == 1 and d["snippet"] for d in docs)

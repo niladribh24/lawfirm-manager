@@ -1,7 +1,7 @@
 # For later use (Docker is not required for development - see Makefile target `api`).
 FROM python:3.11-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 HF_HOME=/srv/.cache/huggingface
 WORKDIR /srv
 
 COPY api/requirements.txt ./requirements.txt

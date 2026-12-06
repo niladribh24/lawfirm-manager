@@ -169,6 +169,9 @@ downloads the pinned MiniLM weights from Hugging Face and caches them locally. D
 and query inference runs locally. Search ranks indexed documents by cosine similarity
 inside the caller's existing document access policies.
 
+Run `make search-eval` with the seeded API running to reproduce the
+[keyword and semantic retrieval comparison](docs/search_evaluation.md).
+
 ## Known limitations / next phase
 
 * **NLP extractor** (`nlp/`, rule-based + spaCy NER): scores in [`docs/nlp_evaluation.md`](docs/nlp_evaluation.md).

@@ -239,4 +239,40 @@ END $$;
 ROLLBACK;
 
 \echo
+\echo '======== S5: document insights and semantic search visibility ========'
+BEGIN;
+SELECT set_app_context('admin', 1) AS _ \gset
+SELECT min(d.doc_id) FILTER (WHERE c.client_id = :cl_id) AS own_doc,
+       min(d.doc_id) FILTER (WHERE c.client_id <> :cl_id) AS foreign_doc
+FROM document d JOIN legal_case c USING (case_id) \gset
+UPDATE document SET embedding = array_prepend(1::real, array_fill(0::real, ARRAY[383]))::vector
+WHERE doc_id IN (:own_doc, :foreign_doc);
+SELECT set_app_context('client', :cl_uid, NULL, :cl_id) AS _ \gset
+SELECT set_config('demo.own_doc', :'own_doc', true) AS _own,
+       set_config('demo.foreign_doc', :'foreign_doc', true) AS _foreign \gset
+DO $$
+DECLARE
+    own_doc int := current_setting('demo.own_doc')::int;
+    foreign_doc int := current_setting('demo.foreign_doc')::int;
+    query vector := array_prepend(1::real, array_fill(0::real, ARRAY[383]))::vector;
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM v_case_document_insights WHERE doc_id = own_doc)
+       OR EXISTS (SELECT 1 FROM v_case_document_insights WHERE doc_id = foreign_doc) THEN
+        RAISE EXCEPTION 'Document insights did not respect client case visibility';
+    END IF;
+    IF (SELECT array_agg(doc_id ORDER BY embedding <=> query)
+        FROM document WHERE doc_id IN (own_doc, foreign_doc) AND embedding IS NOT NULL)
+       IS DISTINCT FROM ARRAY[own_doc] THEN
+        RAISE EXCEPTION 'Semantic ranking did not respect client case visibility';
+    END IF;
+    BEGIN
+        PERFORM request_reanalysis(own_doc);
+        RAISE EXCEPTION USING ERRCODE = 'ZX999', MESSAGE = 'Client queued re-analysis';
+    EXCEPTION WHEN insufficient_privilege OR raise_exception THEN
+        RAISE NOTICE 'Client re-analysis rejected';
+    END;
+    RAISE NOTICE 'Insights and semantic ranking only returned the client''s own document';
+END $$;
+ROLLBACK;
+
 \echo 'SECURITY DEMO PASSED (all writes rolled back)'

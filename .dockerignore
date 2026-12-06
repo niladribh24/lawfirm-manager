@@ -1,4 +1,5 @@
-# context for the web image (repo root); the api image uses ./api as its own context
+# Build context for the API and web images.
+.git
 .pgdata
 .venv
 .env

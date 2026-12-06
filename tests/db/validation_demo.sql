@@ -110,7 +110,7 @@ BEGIN
     FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = p_table AND is_generated = 'NEVER'
       AND column_name NOT IN ('created_at', 'updated_at', 'is_active', 'analysis_error', 'analysis_started_at',
-                              'analysis_claim', 'analysis_requested_by');
+                              'analysis_claim', 'analysis_requested_by', 'embedding');
     EXECUTE format('CREATE TEMP TABLE %I (%s, violation text)', 'stg_' || p_table, cols);
 END $$;
 
@@ -337,6 +337,32 @@ SELECT pg_temp.expect_ok('3 triggers', 'invoice status after the payment (AFTER 
 \set QUIET off
 \echo
 \echo '======== SUMMARY ========'
+DO $$
+DECLARE
+    v_doc_id int := (SELECT min(doc_id) FROM document);
+    v_vector vector := array_prepend(1::real, array_fill(0::real, ARRAY[383]))::vector;
+BEGIN
+    IF nlp_items_have('[{}]'::jsonb, '{text,kind}') IS DISTINCT FROM false
+       OR nlp_iso_dates('[{"date":"2026-13-01"}]'::jsonb) IS DISTINCT FROM false THEN
+        RAISE EXCEPTION 'NLP validation accepted malformed output';
+    END IF;
+    UPDATE document SET embedding = v_vector WHERE doc_id = v_doc_id;
+    IF NOT EXISTS (SELECT 1 FROM document WHERE doc_id = v_doc_id AND embedding <=> v_vector = 0) THEN
+        RAISE EXCEPTION 'Exact vector did not have zero cosine distance';
+    END IF;
+    BEGIN
+        UPDATE document SET embedding = '[1,0]'::vector WHERE doc_id = v_doc_id;
+        RAISE EXCEPTION 'Embedding with the wrong dimensions was accepted';
+    EXCEPTION WHEN data_exception THEN
+        RAISE NOTICE 'Search validation: wrong vector dimensions rejected';
+    END;
+    UPDATE document SET content_text = content_text || ' changed' WHERE doc_id = v_doc_id;
+    IF EXISTS (SELECT 1 FROM document WHERE doc_id = v_doc_id AND embedding IS NOT NULL) THEN
+        RAISE EXCEPTION 'Search embedding survived an edit to its source text';
+    END IF;
+    RAISE NOTICE 'NLP shape and date checks, cosine ranking and embedding invalidation passed';
+END $$;
+
 SELECT part, count(*) AS tests,
        count(*) FILTER (WHERE verdict = 'rejected') AS rejected_as_expected,
        count(*) FILTER (WHERE verdict = 'ok')       AS succeeded_as_expected,

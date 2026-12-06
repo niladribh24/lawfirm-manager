@@ -1,17 +1,18 @@
-# Lab demo script (10 minutes, three presenters)
+# Lab demo script (12 minutes, three presenters)
 
 | part | presenter | time | topic |
 |---|---|---|---|
 | 1 | Person A | 3 min | Normalization |
 | 2 | Person B | 3½ min | Security & validation |
 | 3 | Person C | 3½ min | Partial output: the app end to end |
+| 4 | Person C | 2 min | Document insights and semantic search |
 
 ## 0. Before the demo (5 minutes earlier)
 
 Git Bash, in `legal-cms/` (`make` = `/c/msys64/usr/bin/make.exe` if MSYS2 is not on PATH):
 
 ```bash
-make up && make reset && make seed-full   # fresh data, every document analysed; (seeded ids such as case 4 and invoice #5 below assume this)
+make up && make reset && make seed-full   # fresh data, every document analysed and indexed
 make dev                               # API :8000 + web :5173 (or `make api` and `make web` in two terminals)
 make logins                            # optional: docs/LOGINS.md lists every demo login
 ```
@@ -120,6 +121,27 @@ fails with "caught by: database" on the email field (`uq_client_email`), which i
 
 ---
 
+## 4. Document insights and semantic search — Person C (2 min)
+
+1. Open the case used for the upload in Part 3. On **Documents**, open the
+   uploaded legal notice and show its analysis status and the extracted parties,
+   dates or provisions. When it reaches **Done**, choose **Re-analyse** and show
+   the new run. Use seeded case 90 and its supply agreement if the upload is
+   still processing.
+2. Open the admin Dashboard and show **Urgent deadlines**. Explain that the
+   seeded data uses 30 Nov 2026 as the reference date. If the list is empty,
+   use the deadline report from the API demo to show the current results.
+3. Open **Search** and enter `contract for renting commercial premises`.
+   Run it in **Keyword** and switch to **Semantic** with the same query.
+   Open a lease agreement result. Explain that semantic ranking uses the
+   embedding of the document text and that keyword mode can match exact phrases.
+4. Repeat the semantic search as the client. Explain that PostgreSQL filters
+   documents to the signed-in client's cases before returning results. The
+   insights view observes the same access rules.
+
+Use [the API walkthrough](api_demo.md#6-document-insights-deadlines-and-semantic-search)
+if the browser is unavailable.
+
 ## If something breaks
 
 | symptom | fix (fast) |
@@ -154,6 +176,8 @@ Automated checks: `make test`, `make api-test` (then `make seed-full`), `make we
 - [ ] Billing: amounts as ₹1,23,456.00 and dates as 30 Nov 2026; hours `0.3` → browser, then API with the toggle on; invoice and payment flows as in part 3.
 - [ ] Clients: create, edit, duplicate email → "uq_client_email · caught by: database" on the email field.
 - [ ] Search: snippets highlighted, links open the right case, a client only finds their own documents.
+- [ ] Semantic search: the opening excerpt renders, changing modes keeps the query, and client results respect case access.
+- [ ] Insights: the uploaded notice reaches Done, re-analysis queues a new run, and the deadline card respects case access.
 - [ ] Audit log: table and operation filters work; rows appear after a change; clicking a row opens the diff side panel (and raw JSON).
 - [ ] Users (admin): create a lawyer with two specializations and sign in as them; reset a password; disable a user (they can no longer sign in), then enable again. Disabling yourself shows "You cannot disable your own account · caught by: database".
 - [ ] Reloading the browser on a deep link (e.g. `/cases/4?tab=billing`) keeps you signed in and on that tab.

@@ -3,11 +3,11 @@
 Prerequisites (Git Bash, from `legal-cms/`):
 
 ```bash
-make up && make reset && make seed      # database on localhost:5433, seeded (today = 2026-11-30)
+make up && make reset && make seed-full # database on localhost:5433, analysed and indexed
 make api                                # in a second terminal: http://localhost:8000  (Swagger: /docs)
 ```
 
-The demo writes to the database; run `make seed` afterwards to restore the seeded state.
+The demo writes to the database. Run `make seed-full` afterwards to restore the seeded state.
 Demo logins (from `data/users_plaintext.csv`):
 
 | role | username | password | notes |
@@ -111,3 +111,30 @@ curl -s $API/reports/dashboard -H "$C"; echo        # no caseload / revenue sect
 ```
 
 Swagger UI with an **Authorize** button (OAuth2 password flow): <http://localhost:8000/docs>.
+
+## 6. Document insights, deadlines and semantic search
+
+Use the admin token from step 0. The seeded document 1 belongs to case 90. Inspect
+the latest analysis, then queue a fresh run and poll the analysis until the status
+returns to Done and the analysis number increases.
+
+```bash
+curl -fsS "$API/cases/90/insights" -H "$A"; echo
+curl -fsS "$API/documents/1/analysis" -H "$A"; echo
+curl -fsS -X POST "$API/documents/1/reanalyze" -H "$A"; echo
+curl -fsS "$API/documents/1/analysis" -H "$A"; echo
+curl -fsS "$API/reports/deadlines?status=urgent" -H "$A"; echo
+```
+
+Compare both search modes using the same paraphrased query. Try the request with
+the client token to see only hits from that client's cases.
+
+```bash
+curl -fsS -G "$API/search" -H "$A" --data-urlencode 'q=contract for renting commercial premises' --data 'mode=keyword&limit=5'; echo
+curl -fsS -G "$API/search" -H "$A" --data-urlencode 'q=contract for renting commercial premises' --data 'mode=semantic&limit=5'; echo
+curl -fsS -G "$API/search" -H "$C" --data-urlencode 'q=contract for renting commercial premises' --data 'mode=semantic&limit=5'; echo
+curl -s -o /dev/null -w '%{http_code}\n' -X POST "$API/documents/1/reanalyze" -H "$C"  # 403
+```
+
+Run `make search-eval` against the freshly seeded API to compare the modes across
+eight queries.
