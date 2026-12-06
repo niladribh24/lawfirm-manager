@@ -1,0 +1,14 @@
+# Document Analysis (nlp/). Python 3.11. Install torch first: nlp/requirements-torch.txt (CPU-only index).
+# Pinned to the versions the evaluation in docs/nlp_evaluation.md was produced with.
+spacy==3.8.18
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+sentence-transformers==6.3.0
+# main transitive dependencies, pinned so an install months later behaves the same
+thinc==8.3.14
+transformers==5.25.1
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+safetensors==0.8.0
+numpy==2.4.6
+scipy==1.17.1
+scikit-learn==1.9.1

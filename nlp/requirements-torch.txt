@@ -1,0 +1,4 @@
+# CPU-only PyTorch (no CUDA download). Installed by `make venv` BEFORE nlp/requirements.txt,
+# so sentence-transformers finds torch already present and does not pull the default CUDA build.
+--index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
