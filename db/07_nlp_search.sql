@@ -18,14 +18,28 @@ ALTER TYPE analysis_status ADD VALUE IF NOT EXISTS 'Processing' AFTER 'Pending';
 ALTER TYPE analysis_status ADD VALUE IF NOT EXISTS 'Failed' AFTER 'Done';
 
 -- -------------------------------------------------------------------------------------
--- 2. document: error text on Failed, start time of the current run, legal transitions only
+-- 2. document: error text on Failed, start time and claim token of the current run, who queued
+--    the analysis, legal transitions only
+--
+--    analysis_claim: a fresh UUID each time a worker moves the document Pending -> Processing,
+--      cleared when it leaves Processing. save_nlp_analysis() / fail_document_analysis() must quote
+--      it, so a worker whose run was reclaimed (or re-queued by an admin) cannot store a late result
+--      over a newer run: its token no longer matches and the database refuses with P0001.
+--    analysis_requested_by: the app_user who queued the analysis (the uploader, or whoever asked
+--      for a re-analyse). Reclaiming a stale run keeps it, so the run is retried as that user.
+--      NULL for rows loaded without an app context (the seed); those run as NLP_RUN_AS.
+--    Both are maintained by the trigger below; setting them directly raises P0001.
 -- -------------------------------------------------------------------------------------
 ALTER TABLE document
-    ADD COLUMN analysis_error      TEXT,
-    ADD COLUMN analysis_started_at TIMESTAMPTZ,
+    ADD COLUMN analysis_error        TEXT,
+    ADD COLUMN analysis_started_at   TIMESTAMPTZ,
+    ADD COLUMN analysis_claim        UUID,
+    ADD COLUMN analysis_requested_by INT REFERENCES app_user (user_id) ON DELETE SET NULL,
     ADD CONSTRAINT chk_document_analysis_error
         CHECK ((analysis_status = 'Failed') = (analysis_error IS NOT NULL)
-               AND (analysis_error IS NULL OR length(analysis_error) BETWEEN 1 AND 2000));
+               AND (analysis_error IS NULL OR length(analysis_error) BETWEEN 1 AND 2000)),
+    ADD CONSTRAINT chk_document_analysis_claim
+        CHECK ((analysis_status = 'Processing') = (analysis_claim IS NOT NULL));
 
 -- Allowed moves (anything else raises P0001):
 --   INSERT                 -> Pending only
@@ -34,6 +48,8 @@ ALTER TABLE document
 --   Processing -> Failed                     (analysis_error required, by the CHECK above)
 --   Processing -> Pending                    (admin re-queues a stuck run)
 --   Done | Failed -> Pending                 (re-analyse)
+-- Claim token: new on -> Processing, NULL otherwise. Requester: app_user_id() on INSERT and on
+-- -> Pending, except that reclaim_stale_analyses() (which sets app.nlp_reclaim) keeps the old one.
 CREATE FUNCTION trg_document_analysis_status() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -47,10 +63,19 @@ BEGIN
         END IF;
         NEW.analysis_error := NULL;
         NEW.analysis_started_at := NULL;
+        NEW.analysis_claim := NULL;
+        NEW.analysis_requested_by := app_user_id();
         RETURN NEW;
     END IF;
-    IF o = n THEN
-        RETURN NEW;                                    -- other columns changed; status untouched
+    IF o = n THEN                                      -- status untouched: the run's bookkeeping stays
+        IF NEW.analysis_claim IS DISTINCT FROM OLD.analysis_claim
+           OR NEW.analysis_requested_by IS DISTINCT FROM OLD.analysis_requested_by THEN
+            PERFORM app_fail(format('analysis_claim / analysis_requested_by of document %s cannot be set directly',
+                                    NEW.doc_id),
+                             'They change only with the analysis status: start_document_analysis(), '
+                             'request_reanalysis(), reclaim_stale_analyses().');
+        END IF;
+        RETURN NEW;
     END IF;
     IF NOT ((o = 'Pending'    AND n = 'Processing') OR
             (o = 'Processing' AND n IN ('Done', 'Failed', 'Pending')) OR
@@ -60,6 +85,14 @@ BEGIN
     END IF;
     IF n = 'Processing' THEN
         NEW.analysis_started_at := now();
+        NEW.analysis_claim := gen_random_uuid();       -- invalidates any earlier run's token
+    ELSE
+        NEW.analysis_claim := NULL;
+    END IF;
+    IF n = 'Pending' AND NOT (o = 'Processing' AND current_setting('app.nlp_reclaim', true) = 'on') THEN
+        NEW.analysis_requested_by := app_user_id();    -- re-analyse: whoever asked
+    ELSE
+        NEW.analysis_requested_by := OLD.analysis_requested_by;
     END IF;
     IF n = 'Done' AND NOT EXISTS (SELECT 1 FROM nlp_analysis a
                                   WHERE a.doc_id = NEW.doc_id AND a.analyzed_on >= OLD.analysis_started_at) THEN
@@ -73,7 +106,7 @@ BEGIN
 END $$;
 
 CREATE TRIGGER trg_document_analysis_status
-    BEFORE INSERT OR UPDATE OF analysis_status ON document
+    BEFORE INSERT OR UPDATE OF analysis_status, analysis_claim, analysis_requested_by ON document
     FOR EACH ROW EXECUTE FUNCTION trg_document_analysis_status();
 
 -- -------------------------------------------------------------------------------------
@@ -164,28 +197,41 @@ BEGIN
     RETURN d;
 END $$;
 
--- Pending -> Processing. Returns false (and changes nothing) if the document is not Pending,
--- so two workers can race for the same document safely.
-CREATE FUNCTION start_document_analysis(p_doc_id int) RETURNS boolean
+-- Pending -> Processing. Returns the run's claim token, or NULL (changing nothing) if the
+-- document is not Pending, so two workers can race for the same document safely.
+CREATE FUNCTION start_document_analysis(p_doc_id int) RETURNS uuid
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE d document := _nlp_document_for_write(p_doc_id);
+DECLARE
+    d       document := _nlp_document_for_write(p_doc_id);
+    v_claim uuid;
 BEGIN
     IF d.analysis_status <> 'Pending' THEN
-        RETURN false;
+        RETURN NULL;
     END IF;
-    UPDATE document SET analysis_status = 'Processing' WHERE doc_id = p_doc_id;
-    RETURN true;
+    UPDATE document SET analysis_status = 'Processing' WHERE doc_id = p_doc_id
+    RETURNING analysis_claim INTO v_claim;
+    RETURN v_claim;
+END $$;
+
+-- The run holding p_claim is still the document's current run (it is Processing with that token).
+-- A reclaimed or re-queued run's worker gets P0001 here and must discard its result.
+CREATE FUNCTION _nlp_check_claim(d document, p_claim uuid) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF d.analysis_status <> 'Processing' OR p_claim IS NULL OR d.analysis_claim IS DISTINCT FROM p_claim THEN
+        PERFORM app_fail(format('Analysis run %s of document %s is no longer current (document is %s)',
+                                coalesce(p_claim::text, '(no claim)'), d.doc_id, d.analysis_status),
+                         'The run was reclaimed or re-queued after it started; its result is discarded. '
+                         'Pass the token returned by start_document_analysis().');
+    END IF;
 END $$;
 
 -- Processing -> Failed, with the error message kept on the document.
-CREATE FUNCTION fail_document_analysis(p_doc_id int, p_error text) RETURNS void
+CREATE FUNCTION fail_document_analysis(p_doc_id int, p_claim uuid, p_error text) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE d document := _nlp_document_for_write(p_doc_id);
 BEGIN
-    IF d.analysis_status <> 'Processing' THEN
-        PERFORM app_fail(format('Document %s is %s, not Processing', p_doc_id, d.analysis_status),
-                         'Only a running analysis can fail.');
-    END IF;
+    PERFORM _nlp_check_claim(d, p_claim);
     UPDATE document SET analysis_status = 'Failed',
                         analysis_error = left(coalesce(nullif(btrim(p_error), ''), 'Unknown error'), 2000)
     WHERE doc_id = p_doc_id;
@@ -210,7 +256,7 @@ END $$;
 -- Stores one extractor result (the JSON from nlp/extract.py) as the next analysis_no and moves the
 -- document Processing -> Done. Validates the shape first so a bad payload gets a readable
 -- P0001 + HINT instead of a bare CHECK violation.
-CREATE FUNCTION save_nlp_analysis(p_doc_id int, p_model_version text, p_result jsonb) RETURNS int
+CREATE FUNCTION save_nlp_analysis(p_doc_id int, p_claim uuid, p_model_version text, p_result jsonb) RETURNS int
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
     d       document := _nlp_document_for_write(p_doc_id);
@@ -221,10 +267,7 @@ DECLARE
     v_no    int;
     v_bad   text;
 BEGIN
-    IF d.analysis_status <> 'Processing' THEN
-        PERFORM app_fail(format('Document %s is %s, not Processing', p_doc_id, d.analysis_status),
-                         'Call start_document_analysis() first; it moves Pending -> Processing.');
-    END IF;
+    PERFORM _nlp_check_claim(d, p_claim);
     IF p_model_version IS NULL OR btrim(p_model_version) = '' THEN
         PERFORM app_fail('model_version is required', 'e.g. rules-1.0+en_core_web_sm-3.8.0');
     END IF;
@@ -286,8 +329,13 @@ END $$;
 
 -- Processing -> Pending for runs that started more than p_minutes ago (the worker died: API restart,
 -- killed `make nlp-run`, ...). Admin only. Called by `make nlp-run` and by the API at startup.
--- Returns the reclaimed doc_ids so the caller can analyse them again.
-CREATE FUNCTION reclaim_stale_analyses(p_minutes int) RETURNS SETOF int
+-- The old run's claim token is cleared, so if that worker is in fact still alive its late save is
+-- refused. Returns each reclaimed doc_id with the user who queued it (requested_by keeps its value),
+-- so the caller can analyse it again as that user; requester_active = false or a NULL requester
+-- means: use the NLP_RUN_AS admin instead.
+CREATE FUNCTION reclaim_stale_analyses(p_minutes int)
+RETURNS TABLE (doc_id int, requested_by int, requester_username text, requester_role text,
+               requester_lawyer_id int, requester_client_id int, requester_active boolean)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 BEGIN
     PERFORM assert_role('admin');
@@ -295,11 +343,18 @@ BEGIN
         PERFORM app_fail(format('Stale-analysis timeout must be at least 1 minute (got %s)', p_minutes),
                          'Set NLP_STALE_MINUTES to a positive number of minutes.');
     END IF;
+    PERFORM set_config('app.nlp_reclaim', 'on', true);     -- the trigger keeps analysis_requested_by
     RETURN QUERY
-        UPDATE document SET analysis_status = 'Pending'
-        WHERE analysis_status = 'Processing'
-          AND analysis_started_at < now() - make_interval(mins => p_minutes)
-        RETURNING doc_id;
+        WITH r AS (
+            UPDATE document d SET analysis_status = 'Pending'
+            WHERE d.analysis_status = 'Processing'
+              AND d.analysis_started_at < now() - make_interval(mins => p_minutes)
+            RETURNING d.doc_id, d.analysis_requested_by)
+        SELECT r.doc_id, r.analysis_requested_by, u.username::text, u.role::text, u.lawyer_id, u.client_id,
+               coalesce(u.is_active, false)
+        FROM r LEFT JOIN app_user u ON u.user_id = r.analysis_requested_by
+        ORDER BY r.doc_id;
+    PERFORM set_config('app.nlp_reclaim', '', true);
 END $$;
 
 -- -------------------------------------------------------------------------------------
@@ -308,8 +363,9 @@ END $$;
 GRANT EXECUTE ON FUNCTION nlp_items_have(jsonb, text[]), nlp_iso_dates(jsonb), nlp_party_roles_ok(jsonb)
     TO role_admin, role_lawyer, role_client;
 GRANT EXECUTE ON FUNCTION _nlp_document_for_write(int), start_document_analysis(int),
-                          fail_document_analysis(int, text), request_reanalysis(int),
-                          save_nlp_analysis(int, text, jsonb)
+                          _nlp_check_claim(document, uuid),
+                          fail_document_analysis(int, uuid, text), request_reanalysis(int),
+                          save_nlp_analysis(int, uuid, text, jsonb)
     TO role_admin, role_lawyer;
 GRANT EXECUTE ON FUNCTION reclaim_stale_analyses(int) TO role_admin;
 -- the new document columns are covered by the table-level grants in 04_security.sql

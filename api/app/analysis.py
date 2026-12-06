@@ -15,7 +15,11 @@ At API startup (lifespan), start_workers():
   * loads the spaCy model once in this process, on the worker pool (the API is serving meanwhile;
     a job submitted during the load simply waits for it);
   * reclaims documents stuck in Processing for longer than NLP_STALE_MINUTES (a worker that died
-    with the previous API process) and re-queues them, as the NLP_RUN_AS admin.
+    with the previous API process; the reclaim itself runs as the NLP_RUN_AS admin) and re-queues
+    each one as the user who queued it (document.analysis_requested_by). Only if that user has been
+    disabled since, or is unknown (seeded rows), does the re-run use the NLP_RUN_AS admin.
+    The old run's claim token is void, so if that worker is somehow still alive, its late save is
+    refused by the database and discarded (nlp/jobs.py).
 """
 from __future__ import annotations
 
@@ -76,8 +80,17 @@ def run_as_admin() -> TokenUser | None:
     return TokenUser(user_id=u["user_id"], username=u["username"], role="admin", lawyer_id=None, client_id=None)
 
 
+def requester_or(row: dict, fallback: TokenUser) -> TokenUser:
+    """The user who queued a reclaimed document (a reclaim_stale() row), or `fallback` if that user
+    is disabled now or unknown."""
+    if row.get("requested_by") is None or not row.get("requester_active"):
+        return fallback
+    return TokenUser(user_id=row["requested_by"], username=row["requester_username"], role=row["requester_role"],
+                     lawyer_id=row["requester_lawyer_id"], client_id=row["requester_client_id"])
+
+
 def sweep_stale() -> list[int]:
-    """Reclaim runs stuck in Processing (> NLP_STALE_MINUTES) and analyse them again."""
+    """Reclaim runs stuck in Processing (> NLP_STALE_MINUTES) and analyse each again as its requester."""
     from nlp.jobs import reclaim_stale
 
     try:
@@ -85,13 +98,17 @@ def sweep_stale() -> list[int]:
         if admin is None:
             return []
         with get_pool().connection() as conn:
-            ids = reclaim_stale(conn, lambda c: set_context(c, admin), get_settings().nlp_stale_minutes)
+            rows = reclaim_stale(conn, lambda c: set_context(c, admin), get_settings().nlp_stale_minutes)
     except Exception:
         log.exception("startup sweep of stale analyses failed")
         return []
-    for doc_id in ids:
-        _pool().submit(_analyse, admin, doc_id)
-    return ids
+    for row in rows:
+        who = requester_or(row, admin)
+        if who is admin and row.get("requested_by") is not None:
+            log.warning("document %s was queued by %s, who is disabled now; re-running it as %s",
+                        row["doc_id"], row["requester_username"], admin.username)
+        _pool().submit(_analyse, who, row["doc_id"])
+    return [r["doc_id"] for r in rows]
 
 
 def analyse_in_background(user: TokenUser, doc_id: int) -> None:

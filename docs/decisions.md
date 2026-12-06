@@ -286,3 +286,38 @@ This pass ran over two sessions; the first ran out of usage part-way, so everyth
     and reads ids from toasts, panel titles and the address bar. Part 3 now starts with the new client
     signing up at `/signup`, and the admin then finds her on the Users page. Seeded ids (case 4, invoice #5)
     are still used, since `make seed` resets them.
+
+## Document analysis (NLP) worker
+
+57. **Whose context an analysis runs in.** The worker always runs with the context of the user who
+    queued the analysis, never a blanket admin: the uploader after an upload, whoever pressed
+    *Re-analyse* after a re-analyse. `start_document_analysis()` / `save_nlp_analysis()` then check in the
+    database (`_case_writable()`) that this user may write the case, and the audit log records them as
+    `changed_by`. `make nlp-run` uses the `NLP_RUN_AS` admin (default `admin.office`) for ordinary
+    Pending documents (the seed has no uploader).
+58. **The requester is stored on the document.** `document.analysis_requested_by` (FK to `app_user`) is
+    set by the status trigger to `app_user_id()` when a document is inserted and whenever it goes back to
+    Pending (re-analyse). It cannot be set directly (P0001). Reclaiming a stale run keeps it:
+    `reclaim_stale_analyses()` sets the transaction-local flag `app.nlp_reclaim`, and the trigger keeps
+    the old requester when it sees it on Processing -> Pending. The reclaim itself runs as the
+    `NLP_RUN_AS` admin (only admins may reclaim). It returns each reclaimed document with its requester's
+    login and `is_active`, and the API startup sweep and `make nlp-run` re-run each document **as that
+    user**. They fall back to `NLP_RUN_AS` only if the requester has been disabled since, or is unknown
+    (seeded rows, or a deleted user via `ON DELETE SET NULL`). A requester who is still active but has
+    lost access to the case (unassigned) is not silently replaced by an admin: the re-run fails with
+    "not found", the document stays Pending, and the admin pass of the next `make nlp-run` analyses it.
+    (In `make nlp-run` that admin pass follows straight after the reclaimed documents.)
+59. **Race guard: one claim token per run.** A run that is reclaimed after `NLP_STALE_MINUTES` may in
+    fact still be alive (a slow worker, not a dead one). Without a guard its late save would land on
+    top of the newer run. So `start_document_analysis()` now returns a claim token: a fresh UUID the
+    trigger stores in `document.analysis_claim` on Pending -> Processing and clears on every other
+    status (CHECK: Processing <=> claim set). `save_nlp_analysis(doc, claim, ...)` and
+    `fail_document_analysis(doc, claim, ...)` succeed only if the document is still Processing with that
+    same token; otherwise they raise P0001 "Analysis run ... is no longer current" with a HINT.
+    Reclaim and an admin re-queue both leave Processing, so they void the token. The worker
+    (`nlp/jobs.py`) checks the token under the same row lock before saving; on a mismatch it logs a
+    warning and discards the result (`run_document()` returns `discarded`), leaving the newer run alone.
+    The token is a UUID rather than an attempt counter so that it cannot be guessed or replayed from an
+    earlier run. `analysis_started_at` stays directly updatable by admins and the case's lawyers; the
+    tests use it to age a run, and changing it can at most make a run reclaimable early, which the
+    token makes harmless.

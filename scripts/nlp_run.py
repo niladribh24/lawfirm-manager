@@ -5,7 +5,10 @@
     python scripts/nlp_run.py --limit 10
 
 First reclaims documents stuck in Processing for longer than NLP_STALE_MINUTES (default 5; a worker
-died mid-run) and moves them back to Pending, so this run picks them up.
+died mid-run), moves them back to Pending and analyses each one again as the user who queued it
+(document.analysis_requested_by; the NLP_RUN_AS admin if that user is disabled now or unknown).
+A reclaimed document its requester can no longer write (e.g. unassigned from the case) stays
+Pending and is picked up by the admin pass below.
 
 Connects as app_api (never the owner) and acts as an admin login, NLP_RUN_AS in .env
 (default admin.office): every write goes through set_app_context() + the SECURITY DEFINER
@@ -24,6 +27,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "api")]
 import psycopg  # noqa: E402
 from psycopg.rows import dict_row  # noqa: E402
 
+from app.analysis import requester_or  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.deps import set_context  # noqa: E402
 from app.security import TokenUser  # noqa: E402
@@ -53,9 +57,18 @@ def main() -> int:
     t0 = time.perf_counter()
     reclaimed = reclaim_stale(conn, ctx, args.stale_minutes)
     if reclaimed:
-        print(f"reclaimed {len(reclaimed)} document(s) stuck in Processing > {args.stale_minutes} min: {reclaimed}")
+        print(f"reclaimed {len(reclaimed)} document(s) stuck in Processing > {args.stale_minutes} min: "
+              f"{[r['doc_id'] for r in reclaimed]}")
+    counts = {"Done": 0, "Failed": 0, "skipped": 0, "discarded": 0}
+    for row in reclaimed:
+        who = requester_or(row, user)
+        try:
+            s = run_document(conn, lambda c, u=who: set_context(c, u), row["doc_id"])
+            counts[s] += 1
+        except psycopg.errors.RaiseException as exc:       # requester lost access: admin pass below
+            s = f"left Pending ({exc.diag.message_primary})"
+        print(f"  document {row['doc_id']} as {who.username}: {s}")
     if args.doc:
-        counts = {"Done": 0, "Failed": 0, "skipped": 0}
         for d in args.doc:
             with conn.transaction():
                 ctx(conn)
@@ -64,10 +77,11 @@ def main() -> int:
             counts[s] += 1
             print(f"  document {d}: {s}")
     else:
-        counts = run_pending(conn, ctx, args.limit,
-                             progress=lambda d, s: print(f"  document {d}: {s}") if s != "Done" else None)
+        for k, n in run_pending(conn, ctx, args.limit,
+                                progress=lambda d, s: print(f"  document {d}: {s}") if s != "Done" else None).items():
+            counts[k] += n
     print(f"done in {time.perf_counter() - t0:.1f}s: {counts['Done']} analysed, {counts['Failed']} failed, "
-          f"{counts['skipped']} skipped")
+          f"{counts['skipped']} skipped" + (f", {counts['discarded']} discarded" if counts["discarded"] else ""))
     return 1 if counts["Failed"] else 0
 
 
