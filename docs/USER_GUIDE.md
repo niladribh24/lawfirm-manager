@@ -91,7 +91,7 @@ flowchart TB
 | D4 Hearings | `hearing` | weak entity: key `(case_id, hearing_no)` |
 | D5 Courts & Judges | `court`, `judge` | a judge sits at one court |
 | D6/D7 Documents | `document` | metadata plus `content_text`, a generated `tsvector` and a GIN index |
-| D8 NLP Insights | `nlp_analysis` | reserved for the NLP phase (empty for now) |
+| D8 NLP Insights | `nlp_analysis` | one row per analysis run of a document (parties, dates, provisions, citations, clauses, case type, deadlines); shown in the Documents tab and the Dashboard's Urgent deadlines card |
 | D9 Invoices & Payments | `time_entry`, `invoice`, `payment` | payment is a weak entity of invoice |
 | (security) | `app_user`, `audit_log` | logins and the append-only change log |
 

@@ -92,7 +92,7 @@ toggle on → database "Hearing date 2026-02-01 must be after the filing date 20
 
 ## 3. Partial output — Person C (3½ min)
 
-Keep `docs/demo_files/legal_notice_sunrise.txt` ready in Explorer for drag-and-drop. Use a private window for
+Keep `docs/demo_files/legal_notice_sunrise.txt` and `docs/demo_files/payment_demand_sunrise.txt` ready in Explorer for drag-and-drop. Use a private window for
 the new client.
 
 | step | who / where | do | expected |
@@ -103,14 +103,16 @@ the new client.
 | 3.4 | admin · Overview → Assign lawyer | Chakradhar Rai, **Lead** | Amber notice "WARNING: Chakradhar Rai has no Civil specialization (has: Criminal, Family, Property)". Allowed but flagged. He now appears as Lead. (Choose Amara Issac instead for no warning.) |
 | 3.5 | lawyer (other window) | Cases | Total is now **20**, and O.S. 5555/2026 is listed: the assignment changed what RLS shows him. In Asha's window, Cases now lists it too. |
 | 3.6 | lawyer · O.S. 5555/2026 · Hearings | *Schedule hearing*: `2026-12-03`, First Hearing, Sowmya Kattimani | Toast "Hearing #1 scheduled · 03 Dec 2026". The timeline shows it as *Scheduled*. |
-| 3.7 | lawyer · Documents | Drag `legal_notice_sunrise.txt` onto the upload panel, type **Legal Notice**, *Upload* | Toast "Uploaded "legal notice sunrise"" with the number of characters extracted. Listed with a TXT icon and analysis *Pending*; clicking the row opens the text in a side panel. |
+| 3.7 | lawyer · Documents | Drag `legal_notice_sunrise.txt` onto the upload panel, type **Legal Notice**, *Upload* | Toast "Uploaded "legal notice sunrise"" with the number of characters extracted. Listed with a TXT icon; the analysis badge goes *Pending* → *Processing* → **Done** within about a second (the tab polls). Click the row's chevron: the insights panel shows the parties with their roles, dates, provisions, the case type with its confidence bar ("Why" lists the keyword evidence), and deadline chips. *View text* opens the text in a side panel. |
+| 3.7a | lawyer · Documents | Drag `payment_demand_sunrise.txt` onto the upload panel, type **Legal Notice**, *Upload*; expand its row | Badge reaches **Done**, and the row shows "deadline in 3 days" in red. The panel's deadline chip is red: **03 Dec 2026 · urgent · in 3 d** (the notice says "on or before 03.12.2026"; today is pinned to 30 Nov 2026, and urgent = within 7 days). Parties: *Sunrise Builders Private Limited* (Addressee) and *Asha Deshpande* (Notice sender). |
+| 3.7b | lawyer · Dashboard | — | The **Urgent deadlines** card lists 03 Dec 2026 for O.S. 5555/2026 with the document and the client. The card is RLS-scoped: Asha (client) sees the same row on her dashboard; a lawyer not on the case and other clients do not. Back in Documents, *Re-analyse* moves the badge back through Processing to Done and the panel shows *Analysis #2* (the earlier result is kept). |
 | 3.8 | lawyer · Search | `encroachment compound wall` | One result card "legal notice sunrise" (title defaults to the file name) for O.S. 5555/2026 with **encroachment**, **compound**, **wall** highlighted. Clicking the card opens the case's Documents tab. |
 | 3.9 | lawyer · O.S. 5555/2026 · Billing | *Log billable hours*: `3.5`, "Drafting legal notice and plaint" | Toast "Logged 3.5 h on 30 Nov 2026 · ₹5,250.00 at ₹1,500.00/h"; the time-entry table shows the row. |
 | 3.10 | admin · O.S. 5555/2026 · Billing | *Generate invoice* (the period defaults to 01 Nov 2026 – 30 Nov 2026) | Toast "Invoice #… raised", and the invoice side panel opens: subtotal ₹5,250.00 · GST 18% ₹945.00 · total **₹6,195.00** · Unpaid · due 30 Dec 2026. Read the invoice number from the panel title. |
 | 3.11 | admin · same invoice panel | Record payment `5000`, UPI | Toast "Payment #1 recorded · Invoice is now Partially Paid, outstanding ₹1,195.00." |
 | 3.12 | Asha's window · Cases → her case → Billing | Refresh | She sees her one case and the invoice (Partially Paid), but no Notes tab and no time entries. |
-| 3.13 | admin · Dashboard | — | **71** open cases · **8** hearings in 7 days (new 03 Dec row in the table) · billed ₹1,12,50,120 · collected ₹76,56,675. |
-| 3.14 | admin · Audit log | Refresh; filter table `legal_case`, then clear | New rows: `client INSERT` and `app_user INSERT` (changed by `self-signup`), `legal_case INSERT`, `case_assignment INSERT`, `hearing INSERT`, `document INSERT`, `invoice INSERT/UPDATE`, `payment INSERT`, each by the user who made the change. Click a row for the before → after diff in a side panel. |
+| 3.13 | admin · Dashboard | — | **71** open cases · **8** hearings in 7 days (new 03 Dec row in the table) · **Urgent deadlines** card: one row, 03 Dec 2026 for O.S. 5555/2026 (Lead: Chakradhar Rai) · billed ₹1,12,50,120 · collected ₹76,56,675. |
+| 3.14 | admin · Audit log | Refresh; filter table `legal_case`, then clear | New rows: `client INSERT` and `app_user INSERT` (changed by `self-signup`), `legal_case INSERT`, `case_assignment INSERT`, `hearing INSERT`, `document INSERT` and `document UPDATE` (analysis status Pending → Processing → Done, changed by the uploading lawyer), `invoice INSERT/UPDATE`, `payment INSERT`, each by the user who made the change. Click a row for the before → after diff in a side panel. |
 
 Alternative to 3.1 (walk-in client without a login): admin · **Clients → New client** with the same details;
 the toast shows "Client #… Asha Deshpande registered." Do not do both with the same email: the second one

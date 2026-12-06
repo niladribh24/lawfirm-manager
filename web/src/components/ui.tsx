@@ -36,8 +36,8 @@ const SLATE = "bg-slate-100 text-slate-700 ring-slate-500/20";
 const TONES: Record<string, string> = {
   Paid: GREEN, Closed: GREEN, Done: GREEN, Active: GREEN, Decreed: GREEN, Acquitted: GREEN,
   Adjourned: AMBER, "Partially Paid": AMBER, Pending: AMBER, Scheduled: AMBER, "Order Reserved": AMBER,
-  Overdue: RED, Urgent: RED, Disabled: RED, Dismissed: RED, Convicted: RED,
-  Open: BLUE, "In Progress": BLUE, "Interim Relief Granted": BLUE,
+  Overdue: RED, Urgent: RED, Disabled: RED, Dismissed: RED, Convicted: RED, Failed: RED,
+  Open: BLUE, "In Progress": BLUE, "Interim Relief Granted": BLUE, Processing: BLUE,
 };
 export function Badge({ children, tone }: { children: ReactNode; tone?: string }) {
   const cls = TONES[tone ?? String(children)] ?? SLATE;

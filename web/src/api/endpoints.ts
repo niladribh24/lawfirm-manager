@@ -3,6 +3,7 @@ import type {
   AppUserRow, AuditRow, CaseDetail, CaseRow, Client, Court, Dashboard, DocFull, DocMeta, Hearing, InvoiceFull, InvoiceRow, Lawyer, Me,
   Note, Page, SearchResult, TimeEntry,
 } from "../lib/types";
+import { caseInsightsSchema, deadlinePageSchema, documentInsightSchema, reanalyzeSchema } from "../lib/insights";
 
 type Params = Record<string, string | number | undefined | null>;
 const clean = (p: Params) => Object.fromEntries(Object.entries(p).filter(([, v]) => v !== "" && v != null));
@@ -63,3 +64,12 @@ export const createLawyerUser = (body: unknown) => post<AppUserRow>("/users/lawy
 export const createAdminUser = (body: unknown) => post<AppUserRow>("/users/admins", body);
 export const resetPassword = (id: number, body: unknown) => post<{ message: string }>(`/users/${id}/password`, body);
 export const setUserActive = (id: number, is_active: boolean) => patch<AppUserRow>(`/users/${id}/active`, { is_active });
+
+// ---- document insights (NLP); responses are parsed with the Zod mirrors of the Pydantic models
+export const caseInsights = (caseId: number) =>
+  get<unknown>(`/cases/${caseId}/insights`).then((d) => caseInsightsSchema.parse(d));
+export const documentAnalysis = (docId: number) =>
+  get<unknown>(`/documents/${docId}/analysis`).then((d) => documentInsightSchema.parse(d));
+export const reanalyze = (docId: number) =>
+  api.post<unknown>(`/documents/${docId}/reanalyze`).then((r) => reanalyzeSchema.parse(r.data));
+export const deadlines = (p: Params) => get<unknown>("/reports/deadlines", p).then((d) => deadlinePageSchema.parse(d));

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Briefcase, CalendarClock, CalendarX2, IndianRupee, ReceiptText } from "lucide-react";
+import { AlertTriangle, Briefcase, CalendarCheck2, CalendarClock, CalendarX2, IndianRupee, ReceiptText } from "lucide-react";
 import * as ep from "../api/endpoints";
 import { CaseloadChart, RevenueChart } from "../components/charts";
 import { Badge, Card, EmptyState, PageHeader, SkeletonCards, SkeletonTable, StatCard, Table } from "../components/ui";
@@ -8,10 +8,14 @@ import { ErrorBanner } from "../components/forms";
 import { usePage } from "../components/pageMeta";
 import { date, money, money0 } from "../lib/format";
 import { parseApiError } from "../lib/errors";
+import { DeadlineChip } from "./case/InsightsPanel";
 
 export default function DashboardPage() {
   usePage("Dashboard");
   const q = useQuery({ queryKey: ["dashboard"], queryFn: ep.dashboard });
+  // RLS scopes these per role: admin all cases, lawyer assigned cases, client own cases
+  const urgent = useQuery({ queryKey: ["deadlines", "urgent"], queryFn: () => ep.deadlines({ status: "urgent", size: 20 }) });
+  const upcoming = useQuery({ queryKey: ["deadlines", "upcoming"], queryFn: () => ep.deadlines({ status: "upcoming", size: 1 }) });
 
   if (q.error) return <ErrorBanner error={parseApiError(q.error)} />;
   const d = q.data;
@@ -47,6 +51,30 @@ export default function DashboardPage() {
                       <div className="max-w-[16rem] truncate text-xs text-slate-600">{h.title}</div></td>
                     <td className="td">{h.purpose}<div className="text-xs text-slate-600">{h.judge_name}</div></td>
                     <td className="td"><Badge>{h.priority}</Badge></td>
+                  </tr>
+                ))}
+              </Table>
+            )}
+        </Card>
+
+        <Card title="Urgent deadlines" flush
+          description={<>Found in analysed documents, due within 7 days of today
+            {upcoming.data ? <> · {upcoming.data.total} more within 30 days</> : null}</>}>
+          {urgent.error ? <div className="p-5"><ErrorBanner error={parseApiError(urgent.error)} /></div>
+            : !urgent.data ? <SkeletonTable rows={3} cols={3} /> : urgent.data.items.length === 0
+            ? <div className="p-5"><EmptyState icon={CalendarCheck2} title="No urgent deadlines">
+                Nothing due in the next 7 days{d ? ` (today is ${date(d.today)})` : ""}.</EmptyState></div> : (
+              <Table head={["Deadline", "Case", "Document", d?.role === "lawyer" ? "Client" : "Lead lawyer"]} maxHeight="22rem">
+                {urgent.data.items.map((x) => (
+                  <tr key={`${x.doc_id}-${x.deadline_date}`}>
+                    <td className="td whitespace-nowrap">
+                      <DeadlineChip d={{ date: x.deadline_date, days_left: x.days_left, status: x.status, trigger: x.trigger, sentence: x.sentence }} />
+                    </td>
+                    <td className="td"><Link className="link" to={`/cases/${x.case_id}?tab=documents`}>{x.court_case_no}</Link>
+                      <div className="max-w-[14rem] truncate text-xs text-slate-600">{x.case_title}</div></td>
+                    <td className="td max-w-[14rem]"><div className="truncate">{x.doc_title}</div>
+                      <div className="truncate text-xs text-slate-600" title={x.sentence}>{x.trigger}</div></td>
+                    <td className="td max-w-[12rem] truncate">{d?.role === "lawyer" ? x.client_name : x.lead_lawyer_name || "—"}</td>
                   </tr>
                 ))}
               </Table>
