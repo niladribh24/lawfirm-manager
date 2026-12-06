@@ -254,6 +254,19 @@ standard; everything that depended on the generator's layout dropped.
   (`maintenance`, `wife`, `minor`). Maintenance is family law heard under criminal procedure, so a
   court-name rule (`FAMILY COURT` -> Family) would need to outrank statutes.
 
+### Known limitations
+
+These failure patterns are known and deliberately left unfixed: the rules were not tuned on the
+robustness set, so these scores show how the extractor does on text it was not written for. Each
+pattern fails for a structural reason in the rules, not because of a single typo:
+
+| Pattern | Example (robustness doc) | Why it fails |
+|---|---|---|
+| `u/s`, `u/ss` and lower-case `s.` provision references | `u/s 138 of the N.I. Act`, `s. 420 IPC`, `u/ss 318(4) and 61(2) of the BNS` (r3, r4) | The section rule's head word must be `Section`, `Sec.` or `S.`, case-sensitive (`Order` and `Article` have rules of their own). `u/s`, `u/ss` and lower-case `s.` are not head words. The number must also be followed straight away by `of the <Act>` (a capitalised act name) or a known abbreviation. An upper-case `OF THE CODE ...` fails that, and a two-number list after `u/ss` would need the plural `Sections` rule. |
+| `M/s` firms and honorifics in party names | `M/s Kaveri Traders`, `1. Shri ...`, `Mr. Arvind Shenoy`, `Smt. Shalini D'Souza Petitioner` (r2, r3, r5, r6) | Parties are found through the generator's layouts: `Name, aged about ...`, a `... PETITIONER` line, `To,` or the `A v. B` cause title. A party block that opens with a list number or `M/s`, or a letter with no `To,`, matches none of them. In the cause-title rule a name is any run of capitalised words separated by spaces or tabs. The honorific in front (`Smt.`) is therefore kept, and so is a role word after a run of spaces (`Petitioner` is capitalised too). |
+| Sentence-case clause headings | `Clause 4 - Ending the Agreement.` (r1) | The clause rule wants a numbered UPPER-CASE heading line (`7. TERMINATION`). A heading in sentence case with a `Clause n -` prefix is not detected. Even if it were, the clause type comes from keywords in the heading (`TERMINAT`, `GOVERNING LAW`, ...), and "Ending the Agreement" contains none of them. |
+| Maintenance orders under Cr.P.C. / BNSS classified as Criminal | Family Court order under Section 125 Cr.P.C. / Section 144 BNSS (r6) | Case type is a weighted keyword and statute vote. A criminal-procedure statute weighs +3 per hit; in r6 that makes Criminal 7 (BNSS x2 +6, `Crl.` +1) against Family 5 (`FAMILY COURT` +2, `maintenance` +2, `wife` +1). Maintenance is family law decided under criminal procedure, but the court name is only a +2 term. A fix would need the court name to decide the type, ahead of the statutes; the rules have no way to say that. |
+
 Per-document mistakes (generated):
 
 ```
