@@ -11,8 +11,8 @@ from .analysis import start_workers, stop_workers
 from .config import get_settings
 from .db import close_pool, open_pool
 from .errors import install_error_handlers
-from .routers import (audit, auth, billing, cases, clients, documents, health, hearings, lawyers, notes, reference,
-                      reports, search, users)
+from .routers import (audit, auth, billing, cases, clients, documents, health, hearings, insights, lawyers, notes,
+                      reference, reports, search, users)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -59,6 +59,6 @@ async def security_headers(request: Request, call_next):
 install_error_handlers(app)
 
 for r in (health.router, auth.router, clients.router, lawyers.router, cases.router, hearings.router,
-          documents.router, notes.router, billing.router, reports.router, search.router, reference.router, audit.router,
+          documents.router, insights.router, notes.router, billing.router, reports.router, search.router, reference.router, audit.router,
           users.router):
     app.include_router(r)

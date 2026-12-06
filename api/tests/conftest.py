@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 from collections.abc import Iterator
+from contextlib import contextmanager
 
 import psycopg
 import pytest
@@ -16,7 +17,7 @@ from fastapi import Depends
 from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 
-from app import deps
+from app import analysis, deps
 from app.config import PROJECT_ROOT, get_settings
 from app.main import app
 from app.security import TokenUser, create_access_token, lockout, register_limiter
@@ -129,3 +130,30 @@ def assert_error(resp, status: int, source: str, code: str | None = None, contai
     if contains:
         assert contains.lower() in err["message"].lower(), err
     return err
+
+
+# ---- NLP worker stand-in -------------------------------------------------------------
+class _InlinePool:
+    """Stands in for both the psycopg pool and the ThreadPoolExecutor."""
+
+    def __init__(self, conn):
+        self.conn, self.submitted = conn, []
+
+    @contextmanager
+    def connection(self):
+        yield self.conn
+
+    def submit(self, fn, *args):
+        self.submitted.append((fn.__name__, args))
+        fn(*args)
+
+
+@pytest.fixture
+def inline(conn, monkeypatch):
+    """Analysis jobs run synchronously on the test's connection (instead of the pool + threads)."""
+    pool = _InlinePool(conn)
+    monkeypatch.setattr(analysis, "get_pool", lambda: pool)
+    monkeypatch.setattr(analysis, "_pool", lambda: pool)
+    monkeypatch.setattr(analysis.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(get_settings(), "nlp_on_upload", True)
+    return pool

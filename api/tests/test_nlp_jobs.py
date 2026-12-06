@@ -5,8 +5,6 @@ replaced with stand-ins that hand out that connection and run jobs synchronously
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
-
 import pytest
 from psycopg import errors as pgerr
 from psycopg.types.json import Jsonb
@@ -16,31 +14,6 @@ from app.config import get_settings
 from nlp.jobs import reclaim_stale, run_document
 
 from .conftest import bearer, creds, user_for, username_of_lawyer
-
-
-class _InlinePool:
-    """Stands in for both the psycopg pool and the ThreadPoolExecutor."""
-
-    def __init__(self, conn):
-        self.conn, self.submitted = conn, []
-
-    @contextmanager
-    def connection(self):
-        yield self.conn
-
-    def submit(self, fn, *args):
-        self.submitted.append((fn.__name__, args))
-        fn(*args)
-
-
-@pytest.fixture
-def inline(conn, monkeypatch):
-    pool = _InlinePool(conn)
-    monkeypatch.setattr(analysis, "get_pool", lambda: pool)
-    monkeypatch.setattr(analysis, "_pool", lambda: pool)
-    monkeypatch.setattr(analysis.time, "sleep", lambda _s: None)
-    monkeypatch.setattr(get_settings(), "nlp_on_upload", True)
-    return pool
 
 
 def _ctx(user):
