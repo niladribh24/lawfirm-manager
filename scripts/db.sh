@@ -25,10 +25,22 @@ local_up() {
         rm -f "$pw"
     fi
     if ! local_running; then
-        "$PG_BIN/pg_ctl" -D "$LOCAL_PGDATA" -l "$LOCAL_PGDATA/server.log" -w \
-            -o "-p $LOCAL_PGPORT -c listen_addresses=localhost" start </dev/null >/dev/null 2>&1
-        # (all three handles redirected: otherwise the server inherits the caller's pipe and
-        #  `make reset | tail` never sees EOF on Windows)
+        case "$(uname -s)" in
+            MINGW*|MSYS*|CYGWIN*)
+                # Windows: pg_ctl starts postgres with handle inheritance on, so the server would
+                # keep any pipe the caller holds (`make up | tail` never sees EOF and hangs, even
+                # with </dev/null >/dev/null). Start-Process launches pg_ctl WITHOUT inheriting
+                # our handles, so the server holds none of them. (WaitForExit, not -Wait: -Wait
+                # would also wait for the server, which pg_ctl leaves running.)
+                local win_bin win_data
+                win_bin="$(cygpath -w "$PG_BIN")"; win_data="$(cygpath -w "$LOCAL_PGDATA")"
+                powershell.exe -NoProfile -NonInteractive -Command \
+                    "\$p = Start-Process -FilePath '$win_bin\\pg_ctl.exe' -WindowStyle Hidden -PassThru -ArgumentList @('-D', '\"$win_data\"', '-l', '\"$win_data\\server.log\"', '-w', '-o', '\"-p $LOCAL_PGPORT -c listen_addresses=localhost\"', 'start'); \$p.WaitForExit(); exit \$p.ExitCode" \
+                    </dev/null >/dev/null 2>&1 || { echo "pg_ctl start failed; see $LOCAL_PGDATA/server.log" >&2; exit 1; } ;;
+            *)
+                "$PG_BIN/pg_ctl" -D "$LOCAL_PGDATA" -l "$LOCAL_PGDATA/server.log" -w \
+                    -o "-p $LOCAL_PGPORT -c listen_addresses=localhost" start </dev/null >/dev/null 2>&1 ;;
+        esac
     fi
     if ! PGPASSWORD="$POSTGRES_PASSWORD" "$PG_BIN/psql" -X -h localhost -p "$LOCAL_PGPORT" -U "$POSTGRES_USER" -d postgres -tAc \
             "SELECT 1 FROM pg_database WHERE datname = '$POSTGRES_DB'" | grep -q 1; then

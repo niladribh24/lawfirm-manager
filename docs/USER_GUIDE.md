@@ -106,8 +106,8 @@ Open **Git Bash** in the `legal-cms` folder. If `make` is not found, run
 ```bash
 py -3.11 -m venv .venv && make venv   # once: Python packages for the data generator and the API
 make up                                # start a private PostgreSQL cluster (./.pgdata, localhost:5433)
-make reset                             # create the schema: db/01_schema.sql ... db/06_indexes.sql
-make seed                              # generate and load the synthetic data (about 30 seconds)
+make reset                             # create the schema: db/01_schema.sql ... db/07_nlp_search.sql
+make seed-full                         # generate + load the synthetic data, then analyse every document (about 60 s)
 make dev                               # API on :8000 and web app on :5173 together; Ctrl+C stops both
 make logins                            # optional: write docs/LOGINS.md with every demo login
 ```
@@ -250,7 +250,8 @@ revenue charts, and every role sees the upcoming hearings and overdue invoices.
 As **admin**, **Audit log** lists every insert, update and delete made through the app, newest first. Filter
 by table or operation, then click a row: a side panel shows who made the change and the before and after
 values of each changed field (or the raw JSON). The seed load is not audited, so the log starts empty
-after `make seed`.
+after `make seed`; `make seed-full` then adds one entry per analysis status change that `make nlp-run` made
+(Pending -> Processing -> Done, recorded as the `NLP_RUN_AS` admin, `admin.office` by default).
 
 ## How validation works
 
@@ -300,9 +301,9 @@ number, but only `record_payment()` knows the balance. It reads the balance whil
 
 | situation | command |
 |---|---|
-| Undo everything done in the app and get the original data and ids back | `make seed` |
-| The schema itself changed (files in `db/`) | `make reset && make seed` |
-| Database files are broken | `make down`, delete `.pgdata`, then `make up && make reset && make seed` |
+| Undo everything done in the app and get the original data and ids back | `make seed-full` (`make seed` alone leaves the documents Pending) |
+| The schema itself changed (files in `db/`) | `make reset && make seed-full` |
+| Database files are broken | `make down`, delete `.pgdata`, then `make up && make reset && make seed-full` |
 
 `make seed` empties every table except `audit_log`, reloads the generated data and resets all id sequences.
 Sign in again afterwards. Run `make logins` again if you want `docs/LOGINS.md` to reflect the reloaded data.
@@ -314,7 +315,7 @@ Sign in again afterwards. Run `make logins` again if you want `docs/LOGINS.md` t
 | **"Port 5173 / 8000 is already in use"** | Another copy is still running. Find it with `netstat -ano \| grep :8000` and stop it with `taskkill //F //PID <pid>` (two slashes in Git Bash), then start again. |
 | **Red banner "Cannot reach the API"** | Start the API (`make dev` or `make api`) and check http://localhost:8000/health. If health says the database is unavailable, run `make up`. |
 | **API not reloading** (a new endpoint answers 404, or old behaviour persists) | `make dev` runs the API without reload. Stop it with Ctrl+C and start it again, or use `make api` while editing code. On Windows uvicorn's reloader occasionally misses a change; restarting fixes it. |
-| **Ids drifting after tests** (new records get unexpected numbers) | The API tests roll their changes back, but PostgreSQL sequences do not roll back, so new ids skip ahead. Run `make seed` after `make api-test` before a demo. |
+| **Ids drifting after tests** (new records get unexpected numbers) | The API tests roll their changes back, but PostgreSQL sequences do not roll back, so new ids skip ahead. Run `make seed-full` after `make api-test` before a demo. |
 | **Login lockout** ("Too many failed login attempts") | After 5 failures a username is locked for 15 minutes. The lock is kept in the API's memory, so restarting the API clears it; or sign in as another user. |
 | Signed out unexpectedly | The token expired after 60 minutes, or the API restarted with a new secret. Sign in again. |
 | "Too many sign-ups from this address" | The sign-up limit is 5 per 10 minutes per IP; wait, or restart the API. |

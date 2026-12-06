@@ -46,7 +46,7 @@ ER mapping: [`docs/er_to_relational.md`](docs/er_to_relational.md) · every desi
 
 | part | technology |
 |---|---|
-| database | PostgreSQL 16 (Docker image `pgvector/pgvector:pg16`) or a local PostgreSQL 16+ cluster; tested on 18.6 |
+| database | PostgreSQL 16 (Docker image `pgvector/pgvector:pg16`) or a local PostgreSQL 16+ cluster; tested on PostgreSQL 18.x |
 | data | Python 3.11 generator (Faker `en_IN`, bcrypt), 17 CSVs + 158 document texts + NLP gold annotations |
 | API | FastAPI, Pydantic v2, pydantic-settings, psycopg 3 + psycopg_pool (no ORM), passlib[bcrypt], python-jose, pypdf, pytest + httpx |
 | web | React 18, Vite 6, TypeScript, React Router 6, TanStack Query 5, Axios, React Hook Form + Zod, Tailwind CSS 3 |
@@ -61,9 +61,9 @@ In **Git Bash**, from `legal-cms/` (on Windows, `make` is `/c/msys64/usr/bin/mak
 ```bash
 py -3.11 -m venv .venv && make venv     # Python deps for the generator and the API
 make up                                  # private PostgreSQL cluster in ./.pgdata on localhost:5433
-make reset && make seed                  # schema db/01..06 + synthetic data (today = 2026-11-30)
+make reset && make seed-full             # schema db/01..07 + synthetic data (today = 2026-11-30) + NLP analysis
 make dev                                 # API :8000 + web :5173 together (Ctrl+C stops them)
-make logins                              # docs/LOGINS.md: every demo login (run again after make seed)
+make logins                              # docs/LOGINS.md: every demo login (run again after make seed-full)
 ```
 
 Then open **http://localhost:5173** (Help: http://localhost:5173/help · sign-up: http://localhost:5173/signup ·
@@ -71,6 +71,17 @@ Swagger UI: http://localhost:8000/docs).
 `make api` and `make web` start the two servers separately with auto-reload. `make down` stops the database.
 `.env` is created from `.env.example` on first `make up`. The scripts find PostgreSQL via `PG_BIN` or
 `C:\Program Files\PostgreSQL\{16,17,18}\bin`.
+
+`make seed` alone loads the documents as `Pending` (as if just uploaded); `make seed-full` = `make seed` +
+`make nlp-run` (about 30 s more), so every document shows its insights. Use `seed-full` for demos.
+
+**Windows notes.** Docker mode is chosen only when the Docker daemon is actually running (`docker info`);
+with Docker Desktop installed but stopped, the scripts use the local cluster (`DB_MODE=local` forces it).
+On Windows, `pg_ctl` starts the server with handle inheritance, so a server started from a piped command
+(`make up | tail`, `make reset | tail`) used to keep the pipe open, and the command never returned.
+`scripts/db.sh` now starts `pg_ctl` through PowerShell `Start-Process`, which does not hand our handles
+to the server, so piping `make up` / `make reset` is safe. If a server started by an older checkout still
+holds a pipe, run `make down && make up` once.
 
 ### Docker alternative
 
@@ -109,7 +120,7 @@ are created by an admin on the **Users** page, which can also reset passwords an
 | `make test` (`tests/db/run_all.sh`) | validation demo as owner + security demo as `app_api` | `ALL DATABASE TESTS PASSED` |
 | `make demo-validation` | 120 checks: every bad CSV row, every procedure check and trigger, a full case lifecycle (rolled back) | `VALIDATION DEMO PASSED` |
 | `make demo-security` | same SELECT as admin / lawyer / client, blocked reads and writes, audit row | `SECURITY DEMO PASSED` |
-| `make api-test` | pytest suite against the seeded DB (each test in a rolled-back transaction; run `make seed` afterwards so ids are clean) | `49 passed` |
+| `make api-test` | pytest suite against the seeded DB (each test in a rolled-back transaction; run `make seed-full` afterwards so ids are clean) | `49 passed` |
 | `make web-build` | strict TypeScript check + production bundle | `✓ built` |
 | `make logins` | regenerate `docs/LOGINS.md` from the seeded database | `wrote docs/LOGINS.md: 80 logins` |
 | `docs/api_demo.md` | copy-paste curl walkthrough | — |
@@ -134,9 +145,9 @@ legal-cms/
 
 ## Known limitations / next phase
 
-* **NLP pipeline:** `nlp_analysis` exists (weak entity of `document`, JSONB entities/clauses/citations) but is
-  empty. Uploaded documents stay `analysis_status = Pending`. `data/nlp_gold.jsonl` is the ground truth for
-  evaluating the extractor and must not be read by it.
+* **NLP extractor** (`nlp/`, rule-based + spaCy NER): scores in [`docs/nlp_evaluation.md`](docs/nlp_evaluation.md).
+  The corpus is synthetic and templated, so the gold-set scores are optimistic; the six hand-written
+  out-of-template documents in the same file score much lower (clauses, parties and sections in other layouts).
 * **Semantic search:** the Docker image ships pgvector, but no `vector` column or embedding job exists yet;
   search is PostgreSQL full-text only.
 * Original uploaded files are not stored, only their extracted text. Scanned PDFs without a text layer are

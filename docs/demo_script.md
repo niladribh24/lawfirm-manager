@@ -11,7 +11,7 @@
 Git Bash, in `legal-cms/` (`make` = `/c/msys64/usr/bin/make.exe` if MSYS2 is not on PATH):
 
 ```bash
-make up && make reset && make seed     # fresh data (seeded ids such as case 4 and invoice #5 below assume this)
+make up && make reset && make seed-full   # fresh data, every document analysed; (seeded ids such as case 4 and invoice #5 below assume this)
 make dev                               # API :8000 + web :5173 (or `make api` and `make web` in two terminals)
 make logins                            # optional: docs/LOGINS.md lists every demo login
 ```
@@ -24,7 +24,7 @@ Open three things: **http://localhost:5173** (app), **http://localhost:8000/docs
 Bash window for `make psql` / `make demo-*`. Use one browser profile per role (or a private window), because
 the token is per tab (sessionStorage).
 
-> If you ran `make api-test` after seeding, run `make seed` again. Its rolled-back transactions still advance
+> If you ran `make api-test` after seeding, run `make seed-full` again. Its rolled-back transactions still advance
 > the id sequences, so new records would get higher ids than usual (everything still works, only the numbers
 > differ).
 
@@ -126,17 +126,17 @@ fails with "caught by: database" on the email field (`uq_client_email`), which i
 | `/health` says database unavailable / "connection refused" | `make up` (starts the local cluster on :5433). |
 | Login says "Too many failed login attempts" | The lockout is in memory: restart `make api`, or use another demo user. |
 | A new API route returns 404 right after editing code | uvicorn missed a reload: stop and restart `make api`. |
-| Data looks wrong, or the demo was already run once (Asha already exists) | `make seed` (about 30 s; resets data **and** sequences). Then log in again. |
+| Data looks wrong, or the demo was already run once (Asha already exists) | `make seed-full` (about 60 s; resets data **and** sequences, then analyses every document). Then log in again. |
 | "Port 5173 / 8000 is already in use" | `netstat -ano \| grep :8000` → `taskkill //F //PID <pid>`, then restart. |
 | Logged out unexpectedly | The JWT expired (60 min) or the API restarted with another secret; log in again. |
 | The UI itself fails | Show the same steps with the curl commands in `docs/api_demo.md` or in Swagger (`/docs` → *Authorize*). |
-| `make demo-validation` / `demo-security` fails | `make reset && make seed`, then rerun; `make test` runs both and prints PASS/FAIL. |
+| `make demo-validation` / `demo-security` fails | `make reset && make seed-full`, then rerun; `make test` runs both and prints PASS/FAIL. |
 
 ---
 
 ## Manual UI checklist (run once before the demo)
 
-Automated checks: `make test`, `make api-test` (then `make seed`), `make web-build`. The UI itself is checked by hand:
+Automated checks: `make test`, `make api-test` (then `make seed-full`), `make web-build`. The UI itself is checked by hand:
 
 - [ ] Login page shows the three quick-fill buttons (dev server only); a wrong password shows "Invalid credentials · caught by: API".
 - [ ] Sidebar card shows name, username and role badge; *Sign out* returns to the login page.

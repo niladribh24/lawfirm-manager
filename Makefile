@@ -7,7 +7,7 @@ SHELL := bash
 VENV_PY := $(firstword $(wildcard .venv/Scripts/python.exe .venv/bin/python))
 PYTHON ?= $(if $(VENV_PY),$(VENV_PY),$(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo python))
 
-.PHONY: help venv up down reset seed demo-validation demo-security test psql api api-test web web-install web-build dev logins \
+.PHONY: help venv up down reset seed seed-full demo-validation demo-security test psql api api-test web web-install web-build dev logins \
         nlp-run nlp-eval
 
 help:
@@ -15,6 +15,7 @@ help:
 	@echo "make down             stop it"
 	@echo "make reset            drop + recreate the database and apply db/01..07"
 	@echo "make seed             generate data/ (scripts/generate_data.py) and load it (scripts/load_data.sh)"
+	@echo "make seed-full        seed + nlp-run: the normal setup, every document analysed (Done)"
 	@echo "make demo-validation  run tests/db/validation_demo.sql (as owner)"
 	@echo "make demo-security    run tests/db/security_demo.sql (as app_api)"
 	@echo "make test             run both demos, fail on unexpected results"
@@ -48,6 +49,8 @@ reset:
 seed:
 	"$(PYTHON)" scripts/generate_data.py
 	@scripts/load_data.sh
+
+seed-full: seed nlp-run
 
 demo-validation:
 	@scripts/db.sh demo-validation

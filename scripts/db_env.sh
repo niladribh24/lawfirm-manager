@@ -17,7 +17,8 @@ export APP_DB_PASSWORD POSTGRES_PASSWORD
 
 if [ -n "${DB_MODE:-}" ]; then
     MODE="$DB_MODE"
-elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+# docker info (not just `docker compose version`): Docker Desktop installed but not running -> local
+elif command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     MODE=docker
 else
     MODE=local
