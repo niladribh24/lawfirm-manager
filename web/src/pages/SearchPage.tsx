@@ -16,10 +16,11 @@ export default function SearchPage() {
   usePage("Search");
   const [sp, setSp] = useSearchParams();
   const q = sp.get("q") ?? "";
+  const mode = sp.get("mode") === "semantic" ? "semantic" : "keyword";
   const [input, setInput] = useState(q);
   useEffect(() => setInput(q), [q]);           // the top-bar search also navigates here
-  const res = useQuery({ queryKey: ["search", q], queryFn: () => ep.search(q, 20), enabled: q.trim().length >= 2 });
-  const submit = (e: FormEvent) => { e.preventDefault(); setSp(input.trim() ? { q: input.trim() } : {}); };
+  const res = useQuery({ queryKey: ["search", q, mode], queryFn: () => ep.search(q, 20, mode), enabled: q.trim().length >= 2 });
+  const submit = (e: FormEvent) => { e.preventDefault(); setSp({ q: input.trim(), mode }); };
   const docs = res.data?.documents ?? [];
   const cases = res.data?.cases ?? [];
 
@@ -28,7 +29,7 @@ export default function SearchPage() {
       <div>
         <h1 className="page-title">Search</h1>
         <p className="page-subtitle">
-          Full-text search over document text and case titles. Results only include cases you are allowed to see.
+          Search document text by keyword or meaning, and look up case titles.
         </p>
       </div>
 
@@ -40,19 +41,24 @@ export default function SearchPage() {
             <input className="input h-10 pl-9" placeholder='e.g. arbitration, "legal notice" -lease' value={input}
               onChange={(e) => setInput(e.target.value)} autoFocus />
           </label>
+          <select aria-label="Search mode" className="input h-10" value={mode}
+            onChange={(e) => setSp({ q, mode: e.target.value })}>
+            <option value="keyword">Keyword</option>
+            <option value="semantic">Semantic</option>
+          </select>
           <Button type="submit" className="h-10">Search</Button>
         </form>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-slate-600">Try:</span>
           {EXAMPLES.map((x) => (
-            <button key={x} onClick={() => setSp({ q: x })}
+            <button key={x} onClick={() => setSp({ q: x, mode })}
               className="rounded-full border border-slate-200 bg-white px-2.5 py-1 font-medium text-slate-700 hover:border-brand-300 hover:text-brand-700">{x}</button>
           ))}
         </div>
-        <p className="mt-3 text-xs text-slate-600">
+        {mode === "keyword" ? <p className="mt-3 text-xs text-slate-600">
           Quotes match a phrase, <code>-word</code> excludes a word, <code>or</code> matches either side
           (PostgreSQL <code>websearch_to_tsquery</code>, ranked with <code>ts_rank</code>).
-        </p>
+        </p> : <p className="mt-3 text-xs text-slate-600">Describe what you are looking for in plain English.</p>}
       </Card>
 
       {q.trim().length < 2 ? (

@@ -13,7 +13,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db:/docker-entrypoint-initdb.d:ro   # 01_schema.sql .. 06_indexes.sql run once, in order, on first start
+      - ./db:/docker-entrypoint-initdb.d:ro   # migrations run in order on first start
       - ./data:/data:ro                       # CSVs for scripts/load_data.sh and tests
       - ./tests:/tests:ro
     healthcheck:
@@ -28,7 +28,9 @@ services:
   #   docker compose --profile api up -d --build
   api:
     profiles: ["api"]
-    build: ./api
+    build:
+      context: .
+      dockerfile: api/Dockerfile
     container_name: legal_cms_api
     depends_on:
       db:

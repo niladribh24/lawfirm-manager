@@ -53,7 +53,8 @@ export const createClient = (body: unknown) => post<Client>("/clients", body);
 export const updateClient = (id: number, body: unknown) => patch<Client>(`/clients/${id}`, body);
 
 export const listLawyers = (p: Params) => get<Page<Lawyer>>("/lawyers", p);
-export const search = (q: string, limit = 20) => get<SearchResult>("/search", { q, limit });
+export const search = (q: string, limit = 20, mode: "keyword" | "semantic" = "keyword") =>
+  get<SearchResult>("/search", { q, limit, mode });
 export const auditLog = (p: Params) => get<Page<AuditRow>>("/audit", p);
 
 // ---- accounts

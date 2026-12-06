@@ -4,10 +4,14 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /srv
 
-COPY requirements.txt .
-RUN pip install -r requirements.txt
+COPY api/requirements.txt ./requirements.txt
+COPY nlp/requirements*.txt ./nlp/
+RUN pip install -r requirements.txt && \
+    pip install -r nlp/requirements-torch.txt && \
+    pip install -r nlp/requirements.txt
 
-COPY app ./app
+COPY api/app ./app
+COPY nlp ./nlp
 
 # never run as root
 RUN useradd --system --uid 10001 api && chown -R api /srv

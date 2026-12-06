@@ -8,12 +8,12 @@ VENV_PY := $(firstword $(wildcard .venv/Scripts/python.exe .venv/bin/python))
 PYTHON ?= $(if $(VENV_PY),$(VENV_PY),$(shell command -v python3 >/dev/null 2>&1 && echo python3 || echo python))
 
 .PHONY: help venv up down reset seed seed-full demo-validation demo-security test psql api api-test web web-install web-build dev logins \
-        nlp-run nlp-eval
+        nlp-run nlp-eval search-index search-eval
 
 help:
 	@echo "make up               start PostgreSQL (docker, or local fallback)"
 	@echo "make down             stop it"
-	@echo "make reset            drop + recreate the database and apply db/01..07"
+	@echo "make reset            drop + recreate the database and apply db/01..08"
 	@echo "make seed             generate data/ (scripts/generate_data.py) and load it (scripts/load_data.sh)"
 	@echo "make seed-full        seed + nlp-run: the normal setup, every document analysed (Done)"
 	@echo "make demo-validation  run tests/db/validation_demo.sql (as owner)"
@@ -29,6 +29,8 @@ help:
 	@echo "make logins           write docs/LOGINS.md (demo usernames + passwords, from the seeded DB)"
 	@echo "make nlp-run          analyse every Pending document (nlp/extract.py -> nlp_analysis)"
 	@echo "make nlp-eval         score the extractor against data/nlp_gold.jsonl, write docs/nlp_evaluation.md"
+	@echo "make search-index    backfill missing semantic search embeddings"
+	@echo "make search-eval     compare keyword and semantic retrieval against the running API"
 
 venv:
 	[ -d .venv ] || python -m venv .venv      # create it yourself first to pick a version, e.g. py -3.11 -m venv .venv
@@ -50,7 +52,9 @@ seed:
 	"$(PYTHON)" scripts/generate_data.py
 	@scripts/load_data.sh
 
-seed-full: seed nlp-run
+seed-full: seed
+	$(MAKE) nlp-run
+	$(MAKE) search-index
 
 demo-validation:
 	@scripts/db.sh demo-validation
@@ -92,3 +96,9 @@ nlp-run:
 
 nlp-eval:
 	"$(PYTHON)" scripts/eval_nlp.py --write-doc
+
+search-index:
+	"$(PYTHON)" scripts/nlp_run.py --index-only
+
+search-eval:
+	"$(PYTHON)" scripts/eval_search.py

@@ -29,6 +29,7 @@ from collections.abc import Callable
 from psycopg import Connection, errors as pgerr
 from psycopg.types.json import Jsonb
 
+from .embeddings import index_document
 from .extract import analyse, model_version
 
 log = logging.getLogger("legal_cms.nlp")
@@ -71,11 +72,16 @@ def run_document(conn: Connection, set_context: SetContext, doc_id: int) -> str:
             if not _claim_is_current(conn, doc_id, claim):
                 return _discard(doc_id, claim)
             conn.execute("SELECT save_nlp_analysis(%s, %s, %s, %s)", (doc_id, claim, version, Jsonb(result)))
-        return "Done"
     except pgerr.Error as exc:                                 # the database rejected the result
         msg = exc.diag.message_primary or str(exc)
         log.error("saving the analysis of document %s was rejected: %s", doc_id, msg)
         return _fail(conn, set_context, doc_id, claim, f"Rejected by the database: {msg}")
+
+    try:
+        index_document(conn, set_context, doc_id, text)
+    except Exception:
+        log.exception("embedding of document %s failed; retry with make search-index", doc_id)
+    return "Done"
 
 
 def _claim_is_current(conn: Connection, doc_id: int, claim) -> bool:

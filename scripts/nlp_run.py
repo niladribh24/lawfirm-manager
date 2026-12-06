@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,6 +32,7 @@ from app.analysis import requester_or  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.deps import set_context  # noqa: E402
 from app.security import TokenUser  # noqa: E402
+from nlp.embeddings import index_document  # noqa: E402
 from nlp.extract import model_version  # noqa: E402
 from nlp.jobs import reclaim_stale, run_document, run_pending  # noqa: E402
 
@@ -39,6 +41,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--doc", type=int, nargs="+", help="re-analyse these document ids")
     ap.add_argument("--limit", type=int, help="at most this many Pending documents")
+    ap.add_argument("--index-only", action="store_true", help="backfill missing search embeddings")
     ap.add_argument("--stale-minutes", type=int, default=get_settings().nlp_stale_minutes,
                     help="reclaim Processing runs older than this (default: NLP_STALE_MINUTES or 5)")
     ap.add_argument("--as-user", default=get_settings().nlp_run_as,
@@ -52,6 +55,18 @@ def main() -> int:
         return 2
     user = TokenUser(user_id=u["user_id"], username=u["username"], role="admin", lawyer_id=None, client_id=None)
     ctx = lambda c: set_context(c, user)  # noqa: E731
+
+    if args.index_only:
+        with closing(conn):
+            with conn.transaction():
+                ctx(conn)
+                documents = conn.execute(
+                    "SELECT doc_id, content_text FROM document "
+                    "WHERE embedding IS NULL AND btrim(content_text) <> '' ORDER BY doc_id"
+                ).fetchall()
+            indexed = sum(index_document(conn, ctx, d["doc_id"], d["content_text"]) for d in documents)
+        print(f"{indexed} document(s) indexed")
+        return 0
 
     print(f"extractor {model_version()} as {user.username}")
     t0 = time.perf_counter()

@@ -143,13 +143,40 @@ legal-cms/
 └── Makefile            up down reset seed test demo-* api api-test web web-build dev logins psql venv
 ```
 
+## Semantic document search
+
+Choose **Semantic** on the Search page to search by meaning, or use
+`GET /search?mode=semantic&q=...`. Keyword search remains the default and supports
+quoted phrases and exclusions. Case-title and case-number lookup works in both modes.
+
+Fresh databases apply `db/08_document_embeddings.sql` automatically. For an existing
+Phase 2 database, install pgvector for your PostgreSQL version and apply that migration
+as the database owner to preserve your data:
+
+```bash
+make psql < db/08_document_embeddings.sql
+make search-index
+```
+
+For Docker, apply the migration through
+`docker compose exec -T db psql -U postgres -d legal_cms < db/08_document_embeddings.sql`.
+Use your configured owner and database if they differ from these defaults.
+
+`make seed-full` analyses and indexes the seeded corpus. The upload worker creates
+embeddings after successful NLP analysis. Run `make search-index` to backfill missing
+embeddings after an upgrade, content edit, or model failure. The first model use
+downloads the pinned MiniLM weights from Hugging Face and caches them locally. Document
+and query inference runs locally. Search ranks indexed documents by cosine similarity
+inside the caller's existing document access policies.
+
 ## Known limitations / next phase
 
 * **NLP extractor** (`nlp/`, rule-based + spaCy NER): scores in [`docs/nlp_evaluation.md`](docs/nlp_evaluation.md).
   The corpus is synthetic and templated, so the gold-set scores are optimistic; the six hand-written
   out-of-template documents in the same file score much lower (clauses, parties and sections in other layouts).
-* **Semantic search:** the Docker image ships pgvector, but no `vector` column or embedding job exists yet;
-  search is PostgreSQL full-text only.
+* **Semantic search:** the English model encodes one vector per document and truncates
+  long inputs to its token limit. Results use an opening excerpt and an exact cosine scan
+  suited to the demo corpus. Use keyword mode for exact phrases or citations.
 * Original uploaded files are not stored, only their extracted text. Scanned PDFs without a text layer are
   rejected ("run OCR first").
 * The login lockout is in memory (per API process). JWTs cannot be revoked before they expire (60 min).
