@@ -12,7 +12,9 @@ This module never touches the database or data/nlp_gold.jsonl. `today` is passed
 (the jobs read it from the database's app_today(), which honours the pinned app.today setting).
 
 Output keys (all always present; the database CHECKs the shapes):
-    parties    [{name, kind: PERSON|ORG, source}]
+    parties    [{name, kind: PERSON|ORG, role, role_label, source}]
+               role = Petitioner|Respondent|Accused|Complainant|Witness (party_role) or None;
+               role_label = the document's own word for it (Plaintiff, Lessor, Customer, ...)
     dates      [{date: yyyy-mm-dd, text, sentence}]           one entry per distinct date, first mention
     sections   [{text, kind: section|order|article}]          statutory provisions, e.g. Section 302 IPC
     citations  [{text, reporter, year, case_name}]            case law, e.g. (2009) 6 SCC 799
@@ -25,10 +27,10 @@ Output keys (all always present; the database CHECKs the shapes):
 from __future__ import annotations
 
 import re
+import threading
 from datetime import date, datetime
-from functools import lru_cache
 
-EXTRACTOR_VERSION = "rules-1.0"
+EXTRACTOR_VERSION = "rules-1.1"
 SPACY_MODEL = "en_core_web_sm"
 
 URGENT_DAYS = 7          # a deadline this close (to today, or to the document's own date) is urgent
@@ -39,13 +41,26 @@ CASE_TYPES = ("Civil", "Criminal", "Property", "Family")
 
 
 # --------------------------------------------------------------------------------------
-# spaCy (loaded once, lazily: importing this module stays cheap)
+# spaCy: loaded once per process. The API calls load_model() at startup (in its worker pool), so
+# the first upload does not pay the ~2 s load; the lock stops two worker threads loading it twice.
 # --------------------------------------------------------------------------------------
-@lru_cache(maxsize=1)
-def _nlp():
-    import spacy
-    # only the NER pipe (and the tok2vec it listens to) is needed
-    return spacy.load(SPACY_MODEL, exclude=["parser", "lemmatizer", "attribute_ruler", "tagger", "senter"])
+_model = None
+_model_lock = threading.Lock()
+
+
+def load_model():
+    global _model
+    if _model is None:
+        with _model_lock:
+            if _model is None:
+                import spacy
+                # only the NER pipe (and the tok2vec it listens to) is needed
+                _model = spacy.load(SPACY_MODEL,
+                                    exclude=["parser", "lemmatizer", "attribute_ruler", "tagger", "senter"])
+    return _model
+
+
+_nlp = load_model
 
 
 def model_version() -> str:
@@ -247,14 +262,47 @@ def _clean_party(name: str) -> str | None:
     return name
 
 
+# Role markers. `role` is the database's party_role enum (case_party.party_role) when the document's
+# wording maps onto it; `role_label` keeps the document's own word ("Plaintiff", "Lessor", "Customer").
+PARTY_ROLES = ("Petitioner", "Respondent", "Accused", "Complainant", "Witness")
+_ROLE_MAP = {"petitioner": "Petitioner", "plaintiff": "Petitioner", "appellant": "Petitioner",
+             "applicant": "Petitioner", "respondent": "Respondent", "defendant": "Respondent",
+             "opposite party": "Respondent", "accused": "Accused", "complainant": "Complainant",
+             "informant": "Complainant", "witness": "Witness"}
+_SOURCE_ROLE = {"complainant": "Complainant", "accused": "Accused", "witness": "Witness"}
+# "... PETITIONER" on the lines after a party block, or 'hereinafter called the "LESSOR"'
+_RX_ROLE_MARKER = re.compile(r"(?m)^[ \t]*\.{2,}[ \t]*([A-Za-z][A-Za-z /]{2,30}?)[ \t]*(?:No\.?\s*\d+)?[ \t]*$")
+_RX_HEREINAFTER = re.compile(r"hereinafter\s+(?:called|referred\s+to\s+as)\s+(?:the\s+)?[\"\u201c'(]+([A-Za-z ]{2,30}?)[\"\u201d')]", re.I)
+
+
+def _role_for(text: str, start: int, next_start: int, source: str, cause_pos: int | None) -> tuple[str | None, str | None]:
+    """(role, role_label) for a party named at `start`; looks only up to the next party's mention."""
+    if source in _SOURCE_ROLE:
+        return _SOURCE_ROLE[source], _SOURCE_ROLE[source]
+    window = text[start:min(next_start, start + 600)]
+    for rx in (_RX_HEREINAFTER, _RX_ROLE_MARKER):
+        m = rx.search(window)
+        if m:
+            word = _norm(m.group(1)).strip(" /")
+            first = word.split("/")[0].strip().casefold()
+            return _ROLE_MAP.get(first), word.title()
+    if source == "cause-title" and cause_pos is not None:       # "A v. B": A brings the case
+        return ("Petitioner", "Petitioner") if cause_pos == 1 else ("Respondent", "Respondent")
+    if source in ("notice-client", "notice-subject"):
+        return None, "Notice sender"
+    if re.search(r"(?m)^[ \t]*To,[ \t]*\n?[ \t]*$", text[max(0, start - 12):start]):
+        return None, "Addressee"
+    return None, None
+
+
 def find_parties(text: str, ents: list[tuple[str, str, int, int]]) -> list[dict]:
     """ents: spaCy (text, label, start, end) for PERSON / ORG / GPE."""
-    found: list[tuple[int, str, str]] = []
+    found: list[tuple[int, str, str, int | None]] = []
     for source, rx in _PARTY_PATTERNS:
         for m in rx.finditer(text):
             name = _clean_party(m.group(1))
             if name:
-                found.append((m.start(1), name, source))
+                found.append((m.start(1), name, source, None))
     # cause title "A v. B" that is NOT followed by a citation (those are precedents, not parties)
     for m in _RX_VERSUS.finditer(text):
         after = text[m.end():m.end() + 12]
@@ -263,9 +311,9 @@ def find_parties(text: str, ents: list[tuple[str, str, int, int]]) -> list[dict]
         for g in (1, 2):
             name = _clean_party(_strip_lead(m.group(g)))
             if name:
-                found.append((m.start(g), name, "cause-title"))
+                found.append((m.start(g), name, "cause-title", g))
     # NER fallback: a person/organisation on a line that names a litigant's role
-    if len({n for _, n, _ in found}) < 2:
+    if len({f[1] for f in found}) < 2:
         for etext, label, start, _end in ents:
             line = text[text.rfind("\n", 0, start) + 1:text.find("\n", start) if text.find("\n", start) > 0 else len(text)]
             if label in ("PERSON", "ORG") and re.search(
@@ -273,15 +321,24 @@ def find_parties(text: str, ents: list[tuple[str, str, int, int]]) -> list[dict]
                     r"Lessor|Lessee|Landlord|Tenant", line, re.I) and not _NOT_A_PARTY.search(line):
                 name = _clean_party(etext)
                 if name:
-                    found.append((start, name, "ner"))
+                    found.append((start, name, "ner", None))
+    found.sort()
     ent_label = {e[0]: e[1] for e in ents}
-    out, seen = [], set()
-    for _, name, source in sorted(found):
+    out: list[dict] = []
+    by_key: dict[str, dict] = {}
+    for i, (pos, name, source, cause_pos) in enumerate(found):
+        nxt = next((f[0] for f in found[i + 1:] if f[0] > pos), len(text))
+        role, label = _role_for(text, pos, nxt, source, cause_pos)
         key = name.casefold()
-        if key in seen or any(key != s and key in s for s in seen):
+        hit = by_key.get(key) or next((p for k, p in by_key.items() if key in k), None)
+        if hit:                                        # later mention: only fills a missing role
+            if hit["role_label"] is None and label:
+                hit["role"], hit["role_label"] = role, label
             continue
-        seen.add(key)
-        out.append({"name": name, "kind": _party_kind(name, source, text, ent_label), "source": source})
+        p = {"name": name, "kind": _party_kind(name, source, text, ent_label), "role": role,
+             "role_label": label, "source": source}
+        by_key[key] = p
+        out.append(p)
     return out
 
 

@@ -82,7 +82,9 @@ CREATE TRIGGER trg_document_analysis_status
 --    case-type score breakdown. Each run INSERTs a new analysis_no (history is kept).
 --
 --    JSON shapes (enforced by CHECK; see nlp/extract.py for producers):
---      entities    {"parties": [{"name", "kind"}...]}
+--      entities    {"parties": [{"name", "kind", "role", "role_label"}...]}
+--                  role = a party_role value (Petitioner, Respondent, Accused, Complainant, Witness) or null;
+--                  role_label = the document's own word (Plaintiff, Lessor, Customer ...) or null
 --      key_clauses [{"number", "heading", "type"}...]      type: one of the six clause labels or null
 --      citations   [{"text", "reporter"}...]               case law, e.g. (2009) 6 SCC 799
 --      sections    [{"text", "kind"}...]                   statutes, e.g. Section 302 IPC
@@ -106,6 +108,16 @@ LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
                        WHERE coalesce(e->>'date', '') !~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$')
 $$;
 
+-- every party's role is null or a party_role value (the same vocabulary as case_party.party_role)
+CREATE FUNCTION nlp_party_roles_ok(p_parties jsonb) RETURNS boolean
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_parties) e
+                       WHERE (jsonb_typeof(e->'role') = 'string'
+                              AND NOT (e->>'role' = ANY (enum_range(NULL::party_role)::text[])))
+                          OR coalesce(jsonb_typeof(e->'role'), 'missing') NOT IN ('string', 'null')
+                          OR coalesce(jsonb_typeof(e->'role_label'), 'missing') NOT IN ('string', 'null'))
+$$;
+
 ALTER TABLE nlp_analysis
     ALTER COLUMN entities SET DEFAULT '{"parties": []}'::jsonb,
     ADD COLUMN dates       JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -113,7 +125,8 @@ ALTER TABLE nlp_analysis
     ADD COLUMN deadlines   JSONB NOT NULL DEFAULT '[]'::jsonb,
     ADD COLUMN type_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
     ADD CONSTRAINT chk_nlp_entities    CHECK (jsonb_typeof(entities) = 'object'
-                                              AND nlp_items_have(entities->'parties', '{name,kind}')),
+                                              AND nlp_items_have(entities->'parties', '{name,kind,role,role_label}')
+                                              AND nlp_party_roles_ok(entities->'parties')),
     ADD CONSTRAINT chk_nlp_key_clauses CHECK (nlp_items_have(key_clauses, '{number,heading,type}')),
     ADD CONSTRAINT chk_nlp_citations   CHECK (nlp_items_have(citations, '{text,reporter}')),
     ADD CONSTRAINT chk_nlp_sections    CHECK (nlp_items_have(sections, '{text,kind}')),
@@ -224,6 +237,15 @@ BEGIN
                              'Required keys: parties, dates, sections, citations, clauses, deadlines, case_type.');
         END IF;
     END LOOP;
+    SELECT e->>'role' INTO v_bad
+    FROM jsonb_array_elements(p_result->'parties') e
+    WHERE NOT nlp_party_roles_ok(jsonb_build_array(e)) OR NOT (e ?& '{name,kind,role,role_label}')
+    LIMIT 1;
+    IF FOUND THEN
+        PERFORM app_fail(format('Invalid party role "%s" in the analysis result', coalesce(v_bad, '(missing)')),
+                         'Each party needs name, kind, role and role_label; role is null or one of '
+                         'Petitioner, Respondent, Accused, Complainant, Witness.');
+    END IF;
     -- every date must be a real calendar date, not just yyyy-mm-dd shaped
     SELECT e->>'date' INTO v_bad
     FROM jsonb_array_elements(p_result->'dates' || p_result->'deadlines') e
@@ -262,13 +284,32 @@ BEGIN
     RETURN v_no;
 END $$;
 
+-- Processing -> Pending for runs that started more than p_minutes ago (the worker died: API restart,
+-- killed `make nlp-run`, ...). Admin only. Called by `make nlp-run` and by the API at startup.
+-- Returns the reclaimed doc_ids so the caller can analyse them again.
+CREATE FUNCTION reclaim_stale_analyses(p_minutes int) RETURNS SETOF int
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+BEGIN
+    PERFORM assert_role('admin');
+    IF p_minutes IS NULL OR p_minutes < 1 THEN
+        PERFORM app_fail(format('Stale-analysis timeout must be at least 1 minute (got %s)', p_minutes),
+                         'Set NLP_STALE_MINUTES to a positive number of minutes.');
+    END IF;
+    RETURN QUERY
+        UPDATE document SET analysis_status = 'Pending'
+        WHERE analysis_status = 'Processing'
+          AND analysis_started_at < now() - make_interval(mins => p_minutes)
+        RETURNING doc_id;
+END $$;
+
 -- -------------------------------------------------------------------------------------
 -- 5. Privileges
 -- -------------------------------------------------------------------------------------
-GRANT EXECUTE ON FUNCTION nlp_items_have(jsonb, text[]), nlp_iso_dates(jsonb)
+GRANT EXECUTE ON FUNCTION nlp_items_have(jsonb, text[]), nlp_iso_dates(jsonb), nlp_party_roles_ok(jsonb)
     TO role_admin, role_lawyer, role_client;
 GRANT EXECUTE ON FUNCTION _nlp_document_for_write(int), start_document_analysis(int),
                           fail_document_analysis(int, text), request_reanalysis(int),
                           save_nlp_analysis(int, text, jsonb)
     TO role_admin, role_lawyer;
+GRANT EXECUTE ON FUNCTION reclaim_stale_analyses(int) TO role_admin;
 -- the new document columns are covered by the table-level grants in 04_security.sql
