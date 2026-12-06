@@ -313,3 +313,98 @@ GRANT EXECUTE ON FUNCTION _nlp_document_for_write(int), start_document_analysis(
     TO role_admin, role_lawyer;
 GRANT EXECUTE ON FUNCTION reclaim_stale_analyses(int) TO role_admin;
 -- the new document columns are covered by the table-level grants in 04_security.sql
+
+-- -------------------------------------------------------------------------------------
+-- 6. Insights (read side). Both views are security_invoker: they run with the caller's
+--    privileges, so the RLS policies of document / nlp_analysis / legal_case / client decide
+--    which rows exist for the caller (a client sees only their own cases' insights).
+--    Deadline status is recomputed from the stored date against app_today() at query time,
+--    so it never goes stale (the extractor's own status/days_left are as of the analysis).
+-- -------------------------------------------------------------------------------------
+-- past < 0 <= urgent <= 7 < upcoming <= 30 < later   (days from app_today(); nlp/extract.py uses the same bands)
+CREATE FUNCTION nlp_deadline_status(p_date date) RETURNS text
+LANGUAGE sql STABLE PARALLEL SAFE AS $$
+    SELECT CASE WHEN p_date < app_today()      THEN 'past'
+                WHEN p_date <= app_today() + 7  THEN 'urgent'
+                WHEN p_date <= app_today() + 30 THEN 'upcoming'
+                ELSE 'later' END
+$$;
+
+-- the stored deadlines with days_left / status recomputed for today, earliest first
+CREATE FUNCTION nlp_deadlines_live(p_deadlines jsonb) RETURNS jsonb
+LANGUAGE sql STABLE PARALLEL SAFE AS $$
+    SELECT coalesce(jsonb_agg(e || jsonb_build_object('days_left', (e->>'date')::date - app_today(),
+                                                      'status', nlp_deadline_status((e->>'date')::date))
+                              ORDER BY e->>'date'), '[]'::jsonb)
+    FROM jsonb_array_elements(coalesce(p_deadlines, '[]'::jsonb)) e
+$$;
+
+-- One row per document with its LATEST analysis (NULL columns while none exists yet).
+CREATE VIEW v_case_document_insights WITH (security_invoker = true) AS
+SELECT d.case_id,
+       c.court_case_no,
+       c.title                                     AS case_title,
+       c.case_type,
+       d.doc_id,
+       d.title,
+       d.doc_type,
+       d.upload_date,
+       d.analysis_status,
+       d.analysis_error,
+       a.analysis_no,
+       a.model_version,
+       a.analyzed_on,
+       a.summary,
+       a.predicted_type,
+       a.confidence,
+       a.urgency_flag,
+       (a.predicted_type IS NOT NULL AND a.predicted_type <> c.case_type) AS type_mismatch,
+       coalesce(a.entities->'parties', '[]'::jsonb) AS parties,
+       coalesce(a.dates, '[]'::jsonb)               AS dates,
+       coalesce(a.sections, '[]'::jsonb)            AS sections,
+       coalesce(a.citations, '[]'::jsonb)           AS citations,
+       coalesce(a.key_clauses, '[]'::jsonb)         AS clauses,
+       nlp_deadlines_live(a.deadlines)              AS deadlines,
+       coalesce(a.type_scores, '{}'::jsonb)         AS type_scores
+FROM document d
+JOIN legal_case c ON c.case_id = d.case_id
+LEFT JOIN LATERAL (SELECT * FROM nlp_analysis n
+                   WHERE n.doc_id = d.doc_id
+                   ORDER BY n.analysis_no DESC
+                   LIMIT 1) a ON true;
+
+-- Every deadline from today on (latest analysis of each document, cases not Closed), with the
+-- case, its client and its Lead lawyer. The Dashboard card reads status = 'urgent'.
+CREATE VIEW v_upcoming_deadlines WITH (security_invoker = true) AS
+SELECT (e->>'date')::date                               AS deadline_date,
+       (e->>'date')::date - app_today()                 AS days_left,
+       nlp_deadline_status((e->>'date')::date)          AS status,
+       e->>'trigger'                                    AS trigger,
+       e->>'sentence'                                   AS sentence,
+       coalesce((e->>'primary')::boolean, false)        AS is_primary,
+       d.doc_id,
+       d.title                                          AS doc_title,
+       d.doc_type,
+       c.case_id,
+       c.court_case_no,
+       c.title                                          AS case_title,
+       c.case_type,
+       c.priority,
+       c.client_id,
+       concat_ws(' ', cl.fname, cl.lname)               AS client_name,
+       la.lawyer_id                                     AS lead_lawyer_id,
+       concat_ws(' ', l.fname, l.lname)                 AS lead_lawyer_name
+FROM document d
+JOIN legal_case c ON c.case_id = d.case_id AND c.status <> 'Closed'
+CROSS JOIN LATERAL (SELECT n.deadlines FROM nlp_analysis n
+                    WHERE n.doc_id = d.doc_id
+                    ORDER BY n.analysis_no DESC
+                    LIMIT 1) a
+CROSS JOIN LATERAL jsonb_array_elements(a.deadlines) e
+LEFT JOIN client cl          ON cl.client_id = c.client_id
+LEFT JOIN case_assignment la ON la.case_id = c.case_id AND la.role = 'Lead'
+LEFT JOIN lawyer l           ON l.lawyer_id = la.lawyer_id
+WHERE (e->>'date')::date >= app_today();
+
+GRANT EXECUTE ON FUNCTION nlp_deadline_status(date), nlp_deadlines_live(jsonb) TO role_admin, role_lawyer, role_client;
+GRANT SELECT ON v_case_document_insights, v_upcoming_deadlines TO role_admin, role_lawyer, role_client;
