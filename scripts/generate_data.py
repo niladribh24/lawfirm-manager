@@ -2032,11 +2032,14 @@ for i, ds in enumerate(doc_specs, 1):
         "Order": lambda: f"Order dated {H['hearing_date'].isoformat()} in {C['court_case_no']}",
         "Judgment": lambda: f"Judgment in {C['court_case_no']} ({H['outcome']})",
     }[dt]()
-    pending = up >= REF - timedelta(days=20) or R.random() < 0.12
+    # Every seeded document starts Pending: "Done" now requires a stored nlp_analysis row
+    # (db/07_nlp_search.sql), and `make nlp-run` produces those. The draw is kept so the random
+    # stream - and therefore every other generated value - is unchanged.
+    _ = up >= REF - timedelta(days=20) or R.random() < 0.12
     documents.append(dict(doc_id=i, case_id=C["case_id"], hearing_no=H["hearing_no"] if H else None, title=title,
                           doc_type=dt, file_format=wchoice([("pdf", 65), ("docx", 25), ("txt", 10)]),
                           upload_date=up, file_path=f"documents/{i}.txt",
-                          analysis_status="Pending" if pending else "Done", content_text=text))
+                          analysis_status="Pending", content_text=text))
     _d = documents[-1]
     _d["file_name"] = f"{i:04d}_{slug(dt)}.{_d['file_format']}"
     _d["file_size_bytes"] = len(text.encode("utf-8")) * {"pdf": 3, "docx": 2, "txt": 1}[_d["file_format"]]
@@ -2370,7 +2373,7 @@ INVALID = {
              file_format="pdf", upload_date=(k0["filing_date"] - timedelta(days=9)).isoformat(),
              file_path="documents/9002.txt", analysis_status="Pending", content_text=PLACEHOLDER_TEXT, file_name=None, file_size_bytes=None, violation="upload_date before filing_date"),
         dict(doc_id=9003, case_id=k0["case_id"], hearing_no=None, title="Executable", doc_type="Affidavit",
-             file_format="exe", upload_date=REF.isoformat(), file_path="documents/9003.txt", analysis_status="Done", content_text=PLACEHOLDER_TEXT, file_name=None, file_size_bytes=None,
+             file_format="exe", upload_date=REF.isoformat(), file_path="documents/9003.txt", analysis_status="Pending", content_text=PLACEHOLDER_TEXT, file_name=None, file_size_bytes=None,
              violation="file_format not in {pdf, docx, txt}"),
     ],
     "time_entry": [

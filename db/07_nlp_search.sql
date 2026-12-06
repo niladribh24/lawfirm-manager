@@ -1,0 +1,274 @@
+-- =====================================================================================
+-- 07_nlp_search.sql — Document Analysis (D8 NLP Insights): status flow, analysis storage,
+--                     write functions, privileges.  (Semantic search objects are added in phase 3.)
+--
+-- Applied by scripts/db.sh after 01..06, one statement at a time (psql -f, no --single-transaction),
+-- and by docker-entrypoint-initdb.d the same way. That matters for section 1 below.
+-- =====================================================================================
+SET client_min_messages = warning;
+
+-- -------------------------------------------------------------------------------------
+-- 1. analysis_status gains Processing and Failed:  Pending -> Processing -> Done | Failed
+--    ALTER TYPE ... ADD VALUE cannot be used by later statements of the SAME transaction.
+--    These are top-level statements and psql runs in autocommit, so each one commits before
+--    anything below (the CHECK and trigger in section 2) refers to the new values.
+--    Do NOT wrap this file in BEGIN/COMMIT or run it with psql -1.
+-- -------------------------------------------------------------------------------------
+ALTER TYPE analysis_status ADD VALUE IF NOT EXISTS 'Processing' AFTER 'Pending';
+ALTER TYPE analysis_status ADD VALUE IF NOT EXISTS 'Failed' AFTER 'Done';
+
+-- -------------------------------------------------------------------------------------
+-- 2. document: error text on Failed, start time of the current run, legal transitions only
+-- -------------------------------------------------------------------------------------
+ALTER TABLE document
+    ADD COLUMN analysis_error      TEXT,
+    ADD COLUMN analysis_started_at TIMESTAMPTZ,
+    ADD CONSTRAINT chk_document_analysis_error
+        CHECK ((analysis_status = 'Failed') = (analysis_error IS NOT NULL)
+               AND (analysis_error IS NULL OR length(analysis_error) BETWEEN 1 AND 2000));
+
+-- Allowed moves (anything else raises P0001):
+--   INSERT                 -> Pending only
+--   Pending    -> Processing                 (a worker claims the document)
+--   Processing -> Done                       (only if an analysis was saved during this run)
+--   Processing -> Failed                     (analysis_error required, by the CHECK above)
+--   Processing -> Pending                    (admin re-queues a stuck run)
+--   Done | Failed -> Pending                 (re-analyse)
+CREATE FUNCTION trg_document_analysis_status() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+    o text := CASE WHEN TG_OP = 'UPDATE' THEN OLD.analysis_status::text END;
+    n text := NEW.analysis_status::text;
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF n <> 'Pending' THEN
+            PERFORM app_fail(format('A new document must start with analysis_status Pending (got %s)', n),
+                             'Documents are analysed after upload: Pending -> Processing -> Done | Failed.');
+        END IF;
+        NEW.analysis_error := NULL;
+        NEW.analysis_started_at := NULL;
+        RETURN NEW;
+    END IF;
+    IF o = n THEN
+        RETURN NEW;                                    -- other columns changed; status untouched
+    END IF;
+    IF NOT ((o = 'Pending'    AND n = 'Processing') OR
+            (o = 'Processing' AND n IN ('Done', 'Failed', 'Pending')) OR
+            (o IN ('Done', 'Failed') AND n = 'Pending')) THEN
+        PERFORM app_fail(format('Illegal analysis status change for document %s: %s -> %s', NEW.doc_id, o, n),
+                         'Allowed: Pending -> Processing -> Done | Failed; Done | Failed -> Pending (re-analyse).');
+    END IF;
+    IF n = 'Processing' THEN
+        NEW.analysis_started_at := now();
+    END IF;
+    IF n = 'Done' AND NOT EXISTS (SELECT 1 FROM nlp_analysis a
+                                  WHERE a.doc_id = NEW.doc_id AND a.analyzed_on >= OLD.analysis_started_at) THEN
+        PERFORM app_fail(format('Document %s cannot be marked Done: no analysis was saved for this run', NEW.doc_id),
+                         'Store the result with save_nlp_analysis(), which also sets the status.');
+    END IF;
+    IF n <> 'Failed' THEN
+        NEW.analysis_error := NULL;                    -- leaving Failed clears the old error
+    END IF;
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER trg_document_analysis_status
+    BEFORE INSERT OR UPDATE OF analysis_status ON document
+    FOR EACH ROW EXECUTE FUNCTION trg_document_analysis_status();
+
+-- -------------------------------------------------------------------------------------
+-- 3. nlp_analysis: reuse entities / key_clauses / citations / predicted_type / confidence /
+--    urgency_flag / model_version / analyzed_on; add only dates, sections, deadlines and the
+--    case-type score breakdown. Each run INSERTs a new analysis_no (history is kept).
+--
+--    JSON shapes (enforced by CHECK; see nlp/extract.py for producers):
+--      entities    {"parties": [{"name", "kind"}...]}
+--      key_clauses [{"number", "heading", "type"}...]      type: one of the six clause labels or null
+--      citations   [{"text", "reporter"}...]               case law, e.g. (2009) 6 SCC 799
+--      sections    [{"text", "kind"}...]                   statutes, e.g. Section 302 IPC
+--      dates       [{"date", "text", "sentence"}...]       date = ISO yyyy-mm-dd
+--      deadlines   [{"date", "trigger", "sentence", "urgent_at_upload"}...]
+--                  (the extractor also writes status / days_left as of the analysis; views recompute
+--                   them from "date" against app_today(), so they never go stale)
+--      type_scores {"scores": {"Civil": n, ...}, "evidence": {"Civil": ["agreement x3 (+6)", ...], ...}}
+--                  why predicted_type won: the keyword / statute hits behind each score
+-- -------------------------------------------------------------------------------------
+CREATE FUNCTION nlp_items_have(p_arr jsonb, p_keys text[]) RETURNS boolean
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT jsonb_typeof(p_arr) = 'array'
+       AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_arr) e
+                       WHERE jsonb_typeof(e) <> 'object' OR NOT (e ?& p_keys))
+$$;
+
+CREATE FUNCTION nlp_iso_dates(p_arr jsonb) RETURNS boolean
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT NOT EXISTS (SELECT 1 FROM jsonb_array_elements(p_arr) e
+                       WHERE coalesce(e->>'date', '') !~ '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$')
+$$;
+
+ALTER TABLE nlp_analysis
+    ALTER COLUMN entities SET DEFAULT '{"parties": []}'::jsonb,
+    ADD COLUMN dates       JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN sections    JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN deadlines   JSONB NOT NULL DEFAULT '[]'::jsonb,
+    ADD COLUMN type_scores JSONB NOT NULL DEFAULT '{}'::jsonb,
+    ADD CONSTRAINT chk_nlp_entities    CHECK (jsonb_typeof(entities) = 'object'
+                                              AND nlp_items_have(entities->'parties', '{name,kind}')),
+    ADD CONSTRAINT chk_nlp_key_clauses CHECK (nlp_items_have(key_clauses, '{number,heading,type}')),
+    ADD CONSTRAINT chk_nlp_citations   CHECK (nlp_items_have(citations, '{text,reporter}')),
+    ADD CONSTRAINT chk_nlp_sections    CHECK (nlp_items_have(sections, '{text,kind}')),
+    ADD CONSTRAINT chk_nlp_dates       CHECK (nlp_items_have(dates, '{date,text,sentence}') AND nlp_iso_dates(dates)),
+    ADD CONSTRAINT chk_nlp_deadlines   CHECK (nlp_items_have(deadlines, '{date,trigger,sentence,urgent_at_upload}')
+                                              AND nlp_iso_dates(deadlines)),
+    ADD CONSTRAINT chk_nlp_type_scores CHECK (jsonb_typeof(type_scores) = 'object'),
+    ADD CONSTRAINT chk_nlp_model_version CHECK (btrim(model_version) <> ''),
+    ADD CONSTRAINT chk_nlp_type_needs_confidence CHECK ((predicted_type IS NULL) = (confidence IS NULL));
+
+-- GIN (jsonb_path_ops) for containment lookups, e.g. every document citing a judgment:
+--   SELECT doc_id FROM nlp_analysis WHERE citations @> '[{"text": "(2009) 6 SCC 799"}]';
+CREATE INDEX idx_nlp_entities_gin  ON nlp_analysis USING gin (entities  jsonb_path_ops);
+CREATE INDEX idx_nlp_citations_gin ON nlp_analysis USING gin (citations jsonb_path_ops);
+CREATE INDEX idx_nlp_sections_gin  ON nlp_analysis USING gin (sections  jsonb_path_ops);
+CREATE INDEX idx_nlp_deadlines_gin ON nlp_analysis USING gin (deadlines jsonb_path_ops);
+CREATE INDEX idx_document_analysis_processing ON document (analysis_started_at) WHERE analysis_status = 'Processing';
+
+-- -------------------------------------------------------------------------------------
+-- 4. Write path. nlp_analysis stays admin-only for direct DML (04_security.sql); admins AND the
+--    case's lawyers write through these SECURITY DEFINER functions, which do their own checks
+--    (same pattern as generate_invoice / record_payment).
+-- -------------------------------------------------------------------------------------
+-- Locks the document and checks the caller may work on its case. Hidden == missing.
+CREATE FUNCTION _nlp_document_for_write(p_doc_id int) RETURNS document
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d document;
+BEGIN
+    PERFORM assert_role('admin', 'lawyer');
+    SELECT * INTO d FROM document WHERE doc_id = p_doc_id FOR UPDATE;
+    IF NOT FOUND OR NOT _case_writable(d.case_id) THEN
+        PERFORM app_fail(format('Document %s not found', p_doc_id),
+                         'Only admins and lawyers assigned to the case can analyse its documents.');
+    END IF;
+    RETURN d;
+END $$;
+
+-- Pending -> Processing. Returns false (and changes nothing) if the document is not Pending,
+-- so two workers can race for the same document safely.
+CREATE FUNCTION start_document_analysis(p_doc_id int) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d document := _nlp_document_for_write(p_doc_id);
+BEGIN
+    IF d.analysis_status <> 'Pending' THEN
+        RETURN false;
+    END IF;
+    UPDATE document SET analysis_status = 'Processing' WHERE doc_id = p_doc_id;
+    RETURN true;
+END $$;
+
+-- Processing -> Failed, with the error message kept on the document.
+CREATE FUNCTION fail_document_analysis(p_doc_id int, p_error text) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d document := _nlp_document_for_write(p_doc_id);
+BEGIN
+    IF d.analysis_status <> 'Processing' THEN
+        PERFORM app_fail(format('Document %s is %s, not Processing', p_doc_id, d.analysis_status),
+                         'Only a running analysis can fail.');
+    END IF;
+    UPDATE document SET analysis_status = 'Failed',
+                        analysis_error = left(coalesce(nullif(btrim(p_error), ''), 'Unknown error'), 2000)
+    WHERE doc_id = p_doc_id;
+END $$;
+
+-- Done | Failed -> Pending (admin or the case's lawyer). Pending is left as it is.
+-- Processing -> Pending only for an admin (re-queues a run that died).
+CREATE FUNCTION request_reanalysis(p_doc_id int) RETURNS analysis_status
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE d document := _nlp_document_for_write(p_doc_id);
+BEGIN
+    IF d.analysis_status = 'Processing' AND app_role() <> 'admin' THEN
+        PERFORM app_fail(format('Document %s is being analysed right now', p_doc_id),
+                         'Wait for it to finish; only an admin can re-queue a stuck run.');
+    END IF;
+    IF d.analysis_status <> 'Pending' THEN
+        UPDATE document SET analysis_status = 'Pending' WHERE doc_id = p_doc_id;
+    END IF;
+    RETURN 'Pending'::analysis_status;
+END $$;
+
+-- Stores one extractor result (the JSON from nlp/extract.py) as the next analysis_no and moves the
+-- document Processing -> Done. Validates the shape first so a bad payload gets a readable
+-- P0001 + HINT instead of a bare CHECK violation.
+CREATE FUNCTION save_nlp_analysis(p_doc_id int, p_model_version text, p_result jsonb) RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE
+    d       document := _nlp_document_for_write(p_doc_id);
+    k       text;
+    ct      jsonb;
+    v_type  case_type;
+    v_conf  numeric;
+    v_no    int;
+    v_bad   text;
+BEGIN
+    IF d.analysis_status <> 'Processing' THEN
+        PERFORM app_fail(format('Document %s is %s, not Processing', p_doc_id, d.analysis_status),
+                         'Call start_document_analysis() first; it moves Pending -> Processing.');
+    END IF;
+    IF p_model_version IS NULL OR btrim(p_model_version) = '' THEN
+        PERFORM app_fail('model_version is required', 'e.g. rules-1.0+en_core_web_sm-3.8.0');
+    END IF;
+    IF p_result IS NULL OR jsonb_typeof(p_result) <> 'object' THEN
+        PERFORM app_fail('The analysis result must be a JSON object', 'See nlp/extract.py for the format.');
+    END IF;
+    FOREACH k IN ARRAY ARRAY['parties', 'dates', 'sections', 'citations', 'clauses', 'deadlines'] LOOP
+        IF jsonb_typeof(p_result->k) IS DISTINCT FROM 'array' THEN
+            PERFORM app_fail(format('The analysis result needs an array "%s"', k),
+                             'Required keys: parties, dates, sections, citations, clauses, deadlines, case_type.');
+        END IF;
+    END LOOP;
+    -- every date must be a real calendar date, not just yyyy-mm-dd shaped
+    SELECT e->>'date' INTO v_bad
+    FROM jsonb_array_elements(p_result->'dates' || p_result->'deadlines') e
+    WHERE (e->>'date') IS NULL OR pg_input_is_valid(e->>'date', 'date') IS NOT TRUE
+    LIMIT 1;
+    IF FOUND THEN
+        PERFORM app_fail(format('Invalid date "%s" in the analysis result', v_bad), 'Dates must be ISO yyyy-mm-dd.');
+    END IF;
+    ct := p_result->'case_type';
+    IF ct IS NOT NULL AND jsonb_typeof(ct) = 'object' AND ct->>'label' IS NOT NULL THEN
+        IF NOT pg_input_is_valid(ct->>'label', 'case_type') THEN
+            PERFORM app_fail(format('Unknown case type "%s"', ct->>'label'), 'Civil, Criminal, Property or Family.');
+        END IF;
+        v_type := (ct->>'label')::case_type;
+        v_conf := round((ct->>'confidence')::numeric, 3);
+        IF v_conf IS NULL OR v_conf NOT BETWEEN 0 AND 1 THEN
+            PERFORM app_fail(format('Case-type confidence must be between 0 and 1 (got %s)', ct->>'confidence'),
+                             'Send case_type.confidence as a number in [0, 1].');
+        END IF;
+    END IF;
+
+    SELECT coalesce(max(analysis_no), 0) + 1 INTO v_no FROM nlp_analysis WHERE doc_id = p_doc_id;
+    INSERT INTO nlp_analysis (doc_id, analysis_no, model_version, analyzed_on, summary, predicted_type, urgency_flag,
+                              confidence, entities, key_clauses, citations, dates, sections, deadlines, type_scores)
+    VALUES (p_doc_id, v_no, btrim(p_model_version), now(), nullif(btrim(coalesce(p_result->>'summary', '')), ''),
+            v_type,
+            EXISTS (SELECT 1 FROM jsonb_array_elements(p_result->'deadlines') e
+                    WHERE (e->>'urgent_at_upload')::boolean),
+            v_conf,
+            jsonb_build_object('parties', p_result->'parties'),
+            p_result->'clauses', p_result->'citations', p_result->'dates', p_result->'sections',
+            p_result->'deadlines',
+            jsonb_build_object('scores', coalesce(ct->'scores', '{}'::jsonb),
+                               'evidence', coalesce(ct->'evidence', '{}'::jsonb)));
+    UPDATE document SET analysis_status = 'Done' WHERE doc_id = p_doc_id;
+    RETURN v_no;
+END $$;
+
+-- -------------------------------------------------------------------------------------
+-- 5. Privileges
+-- -------------------------------------------------------------------------------------
+GRANT EXECUTE ON FUNCTION nlp_items_have(jsonb, text[]), nlp_iso_dates(jsonb)
+    TO role_admin, role_lawyer, role_client;
+GRANT EXECUTE ON FUNCTION _nlp_document_for_write(int), start_document_analysis(int),
+                          fail_document_analysis(int, text), request_reanalysis(int),
+                          save_nlp_analysis(int, text, jsonb)
+    TO role_admin, role_lawyer;
+-- the new document columns are covered by the table-level grants in 04_security.sql

@@ -112,7 +112,9 @@ class FileFormat(str, Enum):
 
 class AnalysisStatus(str, Enum):
     pending = "Pending"
+    processing = "Processing"
     done = "Done"
+    failed = "Failed"
 
 
 class InvoiceStatus(str, Enum):

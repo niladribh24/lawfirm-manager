@@ -109,7 +109,7 @@ BEGIN
     SELECT string_agg(format('%I text', column_name), ', ' ORDER BY ordinal_position) INTO cols
     FROM information_schema.columns
     WHERE table_schema = 'public' AND table_name = p_table AND is_generated = 'NEVER'
-      AND column_name NOT IN ('created_at', 'updated_at', 'is_active');
+      AND column_name NOT IN ('created_at', 'updated_at', 'is_active', 'analysis_error', 'analysis_started_at');
     EXECUTE format('CREATE TEMP TABLE %I (%s, violation text)', 'stg_' || p_table, cols);
 END $$;
 
