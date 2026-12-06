@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"           # comma-separated
 
     max_upload_bytes: int = 10 * 1024 * 1024
+    nlp_on_upload: bool = True                              # analyse each upload in a background task
     login_max_failures: int = 5
     login_lock_minutes: int = 15
     page_size_max: int = Field(100, ge=1)

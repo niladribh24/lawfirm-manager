@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile, status
 from fastapi.responses import PlainTextResponse
 
+from ..analysis import analyse_in_background
 from ..config import get_settings
 from ..db import fetch_one, paged, scalar
 from ..deps import ANY_ROLE, Pagination, get_db, require_roles
@@ -13,12 +14,14 @@ from .common import require_visible_case
 router = APIRouter(tags=["documents"], responses=ERROR_RESPONSES)
 
 _META = ("doc_id, case_id, hearing_no, title, doc_type, file_format, upload_date, file_path, analysis_status, "
-         "file_name, file_size_bytes")
+         "analysis_error, file_name, file_size_bytes")
 
 
 @router.post("/cases/{case_id}/documents", status_code=201,
-             summary="Upload pdf/docx/txt (admin, assigned lawyer): text is extracted and stored via upload_document()")
+             summary="Upload pdf/docx/txt (admin, assigned lawyer): text is extracted and stored via upload_document(), "
+                     "then analysed by the NLP extractor in the background (status Pending -> Processing -> Done | Failed)")
 def upload(case_id: int,
+           background: BackgroundTasks,
            file: UploadFile = File(..., description="pdf, docx or txt, max 10 MB"),
            doc_type: DocType = Form(...),
            title: str | None = Form(None, max_length=250),
@@ -38,6 +41,7 @@ def upload(case_id: int,
     row["file_size_bytes"] = len(data)
     db.execute("UPDATE document SET file_size_bytes = %s WHERE doc_id = %s", (len(data), doc_id))
     row["extracted_chars"] = len(text)
+    background.add_task(analyse_in_background, _u, doc_id)      # runs after this transaction commits
     return row
 
 

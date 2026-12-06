@@ -56,6 +56,9 @@ def client(conn) -> Iterator[TestClient]:
 
     app.dependency_overrides[deps.get_db] = _db
     app.dependency_overrides[deps.get_anon_db] = _anon
+    # uploads would start a background analysis on a SEPARATE pooled connection, which cannot see
+    # this test's uncommitted rows; analysis is tested directly instead (test_nlp_*.py)
+    get_settings().nlp_on_upload = False
     lockout.reset()
     register_limiter.reset()
     with TestClient(app) as tc:
