@@ -9,8 +9,9 @@ Choices made while building the database layer, and the reasons for them.
    built and tested against a **private, throwaway PostgreSQL 18.6 cluster** that `scripts/db.sh` creates in
    `./.pgdata`. It listens on localhost:5433 with scram-sha-256 auth, and it does not touch the existing
    server on port 5432.
-   * `docker-compose.yml` still targets `pgvector/pgvector:pg16` as specified. The scripts use Docker
-     automatically when `docker compose` exists. `DB_MODE=local|docker` forces a mode.
+   * The Docker path (`docker-compose.yml`) is written but has never been run; the supported setup is the
+     local cluster. The scripts pick Docker only when the Docker daemon is running, so set `DB_MODE=local`
+     in `.env` to keep the local cluster even when Docker Desktop is started.
    * Only PostgreSQL 16 features are used. Role-membership options `WITH INHERIT FALSE, SET TRUE` and psql
      `\getenv` are 16 and 15 features. Nothing from 17 or 18 is used (no `MERGE … RETURNING`, no `JSON_TABLE`).
      **The Docker path itself was not executed here.**
@@ -321,3 +322,34 @@ This pass ran over two sessions; the first ran out of usage part-way, so everyth
     earlier run. `analysis_started_at` stays directly updatable by admins and the case's lawyers; the
     tests use it to age a run, and changing it can at most make a run reclaimable early, which the
     token makes harmless.
+
+## Semantic document search (Phase 3)
+
+These record what `db/08_document_embeddings.sql`, `nlp/embeddings.py` and `api/app/routers/search.py`
+do; they were written down during integration testing, after the code.
+
+60. **pgvector, no fallback.** Embeddings are a `vector(384)` column on `document`, so `db/08` needs the
+    pgvector extension (`CREATE EXTENSION vector`). There is no `float8[]` fallback: on a cluster without
+    pgvector `make reset` stops at db/08. On Windows the tested setup is the prebuilt pgvector 0.8.6 for
+    PostgreSQL 18 (see README, "Installing pgvector on Windows").
+61. **The embedding lives on the document row.** No separate table, so reads and writes inherit the
+    document's RLS policies and a semantic search can only rank documents the caller can already see.
+62. **Model.** `sentence-transformers/all-MiniLM-L6-v2` at a pinned revision, CPU, normalised vectors,
+    loaded once per process behind a lock. Documents and queries are embedded locally; the weights are
+    downloaded from Hugging Face on first use and cached. One vector per document; long texts are
+    truncated to the model's token limit.
+63. **No ANN index.** Ranking is an exact cosine scan (`embedding <=> query`) over the indexed documents,
+    which is enough for the 158-document demo corpus. An HNSW index would be the next step for a larger
+    corpus.
+64. **Keeping vectors current.** A `BEFORE UPDATE OF content_text` trigger clears the embedding when the
+    text changes. The worker embeds a document after a successful analysis, with a conditional UPDATE
+    (`content_text` unchanged and `embedding IS NULL`) so that a concurrent edit is not overwritten. An
+    embedding failure is logged and does not fail the analysis (the document still reaches Done);
+    `make search-index` (`scripts/nlp_run.py --index-only`) backfills missing vectors, and `make seed-full`
+    runs it after `make nlp-run`.
+65. **Modes.** `GET /search?mode=keyword|semantic` (default `keyword`); any other value, including
+    `hybrid`, is a 422. Hybrid ranking is not implemented. Semantic hits return the first 280 characters
+    of the text as the snippet (no highlighting); the web page HTML-escapes every snippet (`safeSnippet`).
+    If the model cannot be loaded the API answers 503. Case-title lookup is the same in both modes.
+66. **Evaluation.** `make search-eval` (`scripts/eval_search.py`) compares the modes through the live API
+    on eight queries over four document families; results are in `docs/search_evaluation.md`.
