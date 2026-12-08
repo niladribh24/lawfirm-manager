@@ -1,6 +1,6 @@
 # Integration and test report: all phases
 
-Date: 8 Dec 2026 · branch `integration/all-phases` · local only, nothing pushed.
+Date: 8 Dec 2026 (final re-run 17:33–17:45 from cmd/PowerShell) · branch `integration/all-phases` · local only, nothing pushed.
 Machine: Windows 11, PostgreSQL 18.6 (private cluster `.pgdata`, port 5433, `DB_MODE=local`),
 pgvector 0.8.6 (prebuilt for PG 18), Python 3.11.0 venv, Node + Vite 6, MSYS2 make, Edge 158 for the browser run.
 
@@ -18,8 +18,9 @@ as two commits on top of `feature/nlp-phase2`. The history is linear, and each p
 | `phase4` (tag), `origin/main` | `60177bf` | phase3 | semantic RLS test, api_demo §6, demo_script part 4, `search_evaluation.md`, `make search-eval`, security demo S5 |
 
 As agreed, local `main` was fast-forwarded to `60177bf` (no merge commits) and `integration/all-phases`
-was created from it. There were **no conflicts**. Five fix branches (each off `60177bf`) were merged in
-with `--no-ff`, so any one of them can be dropped; all five merged cleanly.
+was created from it. There were **no conflicts**. Ten fix branches were merged in with `--no-ff`, so any
+one of them can be dropped; all merged cleanly. The first five branch off `60177bf`, the rest off
+`integration/all-phases`.
 db/01→08 apply in numeric order, and no object is defined in two migrations (checked by script).
 `make reset` was **not** changed (statements still run one by one with autocommit).
 
@@ -30,6 +31,11 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 | `fix/docs-phase3` | decisions 60–66 (Phase 3), pg16 Docker note removed, security_validation (NLP SECURITY DEFINER writes, semantic search under RLS), README pgvector-on-Windows steps + `DB_MODE=local`, Makefile help |
 | `fix/nul-byte-500` | bug B1 (below) + test |
 | `fix/search-mode-select-width` | bug B2 (below) + browser check |
+| `fix/line-endings` | `.gitattributes` (`* text=auto eol=lf`, images binary): LF in every working copy whatever `core.autocrlf` says (§2a) |
+| `fix/readme-make-from-powershell` | README, USER_GUIDE (Help page) and demo_script: run `make` from PowerShell/cmd, MSYS2 **first** on PATH (E1, §2a) |
+| `fix/warm-embedding-model` | bug B4 (below) + test |
+| `fix/generator-lf` | `generate_data.py` writes LF; new self-check 16.11 (§2a) |
+| `fix/eval-doc-lf` | `eval_nlp.py` writes `nlp_evaluation.md` with LF (§2a); output only, scoring untouched |
 
 ## 2. Make targets
 
@@ -47,8 +53,34 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 | `make web-build` | PASS | strict TS | 16–22 s |
 | `make nlp-eval` | PASS | output byte-identical to the committed `nlp_evaluation.md`; test split parties F1 0.996, deadline F1 0.984, case type 57/57 | 27 s |
 | `make embed` | n/a | target does not exist; it is `make search-index`. 0 to backfill (nlp-run embeds inline) | |
+| `make dev` | PASS (cmd) | API + web; startup log: spaCy loaded 5.3 s, embedding model 11.7 s (in the background, API answers meanwhile) | |
 | `make search-eval` | PASS | keyword P@5 0.500 / MRR@5 0.500 / Hit@5 0.500; semantic **P@5 0.950** / MRR@5 1.000 / Hit@5 1.000 (= `search_evaluation.md`) | 13 s |
 | statuses after seed-full | PASS | Done 158, Pending 0, Processing 0, Failed 0 | |
+
+Final run (after all fixes): every target above run again **from cmd.exe** (`set PATH=C:\msys64\usr\bin;%PATH%`,
+then `make ...`), on the LF working copy: down, up, reset 3.3 s, seed-full 74 s (158 analysed, 0 failed),
+logins, test, demo-validation, demo-security, **api-test 68 passed**, nlp-eval (doc unchanged), search-eval
+(same numbers), web-build, dev: all exit 0. The stress and UI scripts in §3 to §5 were run from PowerShell/cmd too.
+
+## 2a. Windows environment: line endings and Git Bash
+
+* **Line endings.** Git for Windows sets `core.autocrlf=true` system-wide (`C:/Program Files/Git/etc/gitconfig`),
+  and there was no `.gitattributes`. The repository stores LF, but the checkout was CRLF: 2 `.sh`, the
+  Makefile, 4 `.sql`, `.env.example`, both Dockerfiles, the CSVs, `nlp_gold.jsonl`, the demo `.txt` files and
+  more (264 files). Bash then failed on `scripts/db_env.sh` (`$'\r': command not found`, `make seed` error 127).
+  `fix/line-endings` adds `.gitattributes` with `* text=auto eol=lf` (images binary). `git add --renormalize`
+  changed nothing in the repository, because it is already LF; after a fresh checkout **0 files are CRLF**.
+* **`data/` after `make seed`.** The data generator wrote CRLF on Windows (text mode, and `csv`'s default
+  `\r\n`). Once checkouts were LF, every seed left 195 tracked files modified, with the same content (`git diff`
+  empty), so I restored them. `fix/generator-lf` makes it write LF: a re-run now gives byte-identical files,
+  and self-check 16.11 fails on any CR (it failed with 194 files before the fix). The database load is
+  unchanged. `fix/eval-doc-lf` does the same for `nlp_evaluation.md` (`make nlp-eval` left it ` M`).
+  `data/nlp_robustness/` is untouched (same md5 before and after).
+* **Git Bash (E1, confirmed on your machine: 7 vs 79 variables).** Run `make` from PowerShell or cmd. Put
+  `C:\msys64\usr\bin` **in front of** PATH: if it comes last, `bash` resolves to the WSL launcher
+  (`WindowsApps\bash.exe`) and the recipes run in Linux (checked: `uname` = `Linux`, no `USERPROFILE`). The
+  README section "Run make from PowerShell or cmd, not Git Bash" gives the per-window commands and how to set
+  it permanently. USER_GUIDE and demo_script now say the same.
 
 ## 3. Security and correctness (`scripts/stress/`)
 
@@ -58,7 +90,7 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 | `auth_checks.py` | 31/31 | no token, garbage, wrong scheme, tampered payload, foreign key, `alg=none`, expired, no `exp`, validly signed forged role → all 401; wrong role 403; wrong password = unknown user (same 401 body); SQL-ish / 5000-char / emoji logins no 5xx; lockout 5 failures → 429 + Retry-After for real **and** unknown users; correct password still 429 while locked; per username. Lockout is in memory per API process (a restart clears it), as documented |
 | `input_validation.py` | 54/54 with fixes (49/54 before: the 4 NUL probes, see B1) | 45+ malformed payloads (missing fields, wrong types, 100 k strings, invalid enums, bad dates, year 9999/0001, negative/zero/1e308/NaN/Infinity amounts, overpayment, payment on Paid invoice, pay date before issue, hearing before filing, judge of another court, second Lead, reversed invoice period, `extra` fields, non-JSON) → clean 4xx with message; DB-only rules answered with `source: database`; **no row counts changed**. SQL-looking text and emoji are accepted and stored literally (bound parameters) |
 | `search_upload.py` | 55/55 | search: empty/1-char → 422, whitespace ok, 200 ok / 201 / 10 k chars → 422, websearch oddities, html, sql-ish, emoji, RTL/zero-width, Devanagari: no 5xx in either mode; `mode=hybrid` → 422; bad `limit` → 422. Upload: empty 422, 11 MB 413, `.exe` 415, no extension 415, fake pdf 415, docx without body 415, Latin-1 txt 415, **scanned PDF without text → 422**, whitespace-only 422, invalid/disallowed doc type 422, client 403, unassigned lawyer 404, path traversal → `passwd_notes.txt`, duplicates → two documents (no de-dup, by design) |
-| `ui_walkthrough.py` | 23/23 | see §5 |
+| `ui_walkthrough.py` | 24/24 (final run; 23 + the B8 check) | see §5 |
 | XSS in snippets | PASS | a document whose text is `<script>`, `<img onerror>`, `<mark onmouseover>`: the API returns the raw text in the semantic snippet (`docs/test_artifacts/xss_probe_snippets.json`); the page renders it **as text**: no element injected, `window.__xss` unset, no dialog, in both modes (`ui_xss_*.png`). `safeSnippet` works |
 
 ## 4. Stress
@@ -75,7 +107,14 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 | EXPLAIN ANALYZE (lawyer context, RLS on) | keyword 9.6 ms, semantic 5.8 ms, deadline report 6.9 ms, case insights 0.4 ms. Semantic latency is model inference serialised behind one lock (8 ms per query when warm), not SQL. **GIN not used under RLS** (B6) and **no HNSW index** (decision 63) |
 | integrity after all runs (`integrity.py`) | 12/12: all constraints VALID, no orphans across 25 FKs, all 45 CHECKs hold on every row, invoice status = payments for 128 invoices, Σ payments ≤ total, payment_no and analysis_no 1..n, every Done document has an analysis and a 384-d embedding, nothing stuck in Processing |
 
-Afterwards: `make reset && make seed-full` (then the final suite run in §2), so the DB is back to the demo state.
+**Final re-run from cmd (after all fixes, freshly seeded DB):** rls_isolation 90/90, input_validation 54/54,
+search_upload 55/55, 40 parallel uploads 4/4 (40/40 Done; request p50 76 ms; upload→Done p50 23.0 s / max 31.9 s,
+wall 46 s, twice the first run), re-analyse race 6/6 (5 rounds: 35× 202, 5× 422, 0 5xx), latesave 4/4,
+read load 0 errors (p50 37 ms, semantic p50 537 ms, 76.5 req/s), stuck doc 60 → `make nlp-run` → Done.
+The slower upload→Done is most likely memory pressure: during this run only 1.3 GB of 23.7 GB RAM was free.
+Claude Code then **stopped `make dev` and the stress batch because the system was low on memory**, so
+`verify-reclaim`, `integrity.py` and `auth_checks.py` **were not re-run** in the final pass (their earlier results
+above stand). The DB is therefore **not** in the demo state: run `make reset && make seed-full && make logins`.
 
 ## 5. UI (headless Edge, `scripts/stress/ui_walkthrough.py`, screenshots `docs/test_artifacts/ui_*.png`)
 
@@ -88,7 +127,10 @@ Case 26 (H.R.C. 2495/2026, Property; Lead adv.chakradhar.rai). Case 4 is Crimina
 * Admin: Urgent card lists it; Re-analyse present. Owner client: Urgent card lists it (own case), **no Re-analyse button**,
   semantic hits only from own cases. Unrelated client: card does not list it; the case page shows not found, with no case number.
 * One console error per run, the expected 404 for the unrelated client.
-* `ui_search_bar.py` (B2): 4/6 before the fix, 6/6 after. The walkthrough screenshots were taken **before** this fix.
+* `ui_search_bar.py` (B2): 4/6 before the fix, 6/6 after (final run 6/6: query box 819 px next to a 160 px select at 1440 px).
+* Final run (PowerShell, after all fixes, freshly seeded DB): walkthrough **24/24**, including the B8 check
+  (table 865 px in a 737 px wrapper with `overflow-x: auto`; scrolled right, the Analysis column is inside the card).
+  **All screenshots in `docs/test_artifacts/` are from this run**, so they show the B2 fix.
 
 ## 6. Docs
 
@@ -106,16 +148,64 @@ Case 26 (H.R.C. 2495/2026, Property; Lead adv.chakradhar.rai). Case 4 is Crimina
 |---|---|---|---|---|
 | B1 | Medium | Any U+0000 in a JSON body, query string or login form → **500** "Internal database error" (psycopg refuses the parameter client-side, no SQLSTATE). Nothing stored | `GET /search?q=a%00b`, `POST /auth/login` with `username=a%00b` | **fixed** `fix/nul-byte-500` (→ 422 `invalid_value`), test `test_nul_character_is_a_clean_422_not_a_500` |
 | B2 | Medium (on the demo screen) | Phase 3 mode `<select>` (`.input` = `w-full`) squeezes the /search query box to **50 px** at desktop widths | open /search at 1440 px | **fixed** `fix/search-mode-select-width`, check `scripts/stress/ui_search_bar.py` |
-| B3 | Low–Medium | Upload (201) and reanalyse (202) **respond before their transaction commits** (FastAPI runs background tasks before the `get_db` yield teardown). In 4/15 uploads an immediate `GET /documents/{id}` gave 404 (lag up to 0.3 s). A commit failure after the response would be a false success. Plain writes are fine (0/30) | upload, then GET the id at once | **open**: the order is a documented choice in `api/app/analysis.py`; a fix means committing before scheduling the job |
-| B4 | Low–Medium (demo) | Embedding model is loaded lazily: **first semantic search after an API start takes 10.5 s** (18 s in a new process incl. HF Hub check); spaCy is warmed at startup, MiniLM is not | `make api`, then one semantic search | **open**. Suggested: warm `nlp.embeddings.embed` in `analysis._warm_up`; for the demo, run one semantic search before presenting. Works offline from cache (`HF_HUB_OFFLINE=1` tested) |
+| B3 | Low–Medium | Upload (201) and reanalyse (202) **respond before their transaction commits**. `get_db` is a yield dependency with the default `scope="request"`, so its COMMIT runs after the response is sent, and the background task runs before that. In 4/15 uploads an immediate `GET /documents/{id}` gave 404 (lag up to 0.3 s). A commit failure after the response would be a false success. Plain writes are fine (0/30) | upload, then GET the id at once | **open, waiting for your OK**. Proposed fix: `Depends(get_db, scope="function")` on these two routes only (FastAPI ≥ 0.121; we have 0.165), see §7a |
+| B4 | Low–Medium (demo) | Embedding model was loaded lazily: the first semantic search after an API start took 9–10.5 s (18 s in a new process incl. HF Hub check); spaCy was warmed at startup, MiniLM was not | `make api`, then one semantic search | **fixed** `fix/warm-embedding-model`: `_warm_up` also embeds a short string; a load failure is logged, and search retries on first use. Fresh API, after warm-up: first semantic search **9.25 s → 0.09 s**. Test `test_startup_warm_up_loads_spacy_and_the_embedding_model`. The warm-up takes about 7–12 s after start, in the background |
 | B5 | Low | `trg_audit` strips `search_vector` but **not `embedding`**: every document UPDATE after indexing stores the 384-float vector in old/new data (158 rows after seed; also shown in the audit diff panel) | `SELECT new_data->'embedding' FROM audit_log WHERE table_name='document'` | **open**: one-line `- 'embedding'` in `trg_audit`, but it is the audit design, your call |
 | B6 | Low (scale) | Keyword search never uses the GIN index for app roles: `@@` (`ts_match_vq`) is not LEAKPROOF, so RLS evaluates it after the policy; superuser plan uses the index. 9.6 ms at 229 docs | EXPLAIN as lawyer vs superuser | **open** (RLS design) |
 | B7 | Low (scale) | No ANN (HNSW) index on `embedding`; exact scan | | by design (decision 63) |
-| B8 | Low (UI) | Documents table (865 px) scrolls inside its 737 px card at 1440 px with the upload card shown; the **Analysis badge column starts off-screen**, which demo step 3.7 asks the presenter to watch | case Documents tab at 1440 px | **open** |
+| B8 | Low (UI) | Documents table (865 px) scrolls inside its 737 px card at 1440 px with the upload card shown; the **Analysis badge column starts off-screen**, which demo step 3.7 asks the presenter to watch | case Documents tab at 1440 px | **reachable, no change made**. The table's own wrapper is already `overflow-auto` (`Table` in `web/src/components/ui.tsx`), so `overflow-x-auto` would change nothing. Scrolled right, the Analysis header sits inside the card (866–961 within 289–1026 px). New check in `ui_walkthrough.py` (passes). If the badge should be visible **without** scrolling: move the Analysis column next to Document (one-line column order change), your call |
 | B9 | Low (UX) | Semantic mode has no relevance cut-off: always returns `limit` hits, even unrelated ones (client gets their family-court order for "renting commercial premises") | | **open**, note for the demo narration |
-| E1 | Medium (setup) | **Environment:** MSYS2 programs started from this session's Git Bash receive only 7 environment variables (PATH, HOME, MSYSTEM, TERM, SYSTEMROOT, WINDIR, SYSTEMDRIVE). Python under `make` then has no `USERPROFILE`, Hugging Face cannot find a home → `make seed-full` failed at `search-index`, and during `nlp-run` each embedding failure was only logged (documents Done without vectors). From PowerShell all 71 variables pass and everything works | in Git Bash: `/c/msys64/usr/bin/env \| wc -l` vs `env \| wc -l` | **please check in your own terminal**; if it reproduces, run `make` from PowerShell/cmd or the MSYS2 shell |
+| E1 | Medium (setup) | **Environment:** MSYS2 programs started from this session's Git Bash receive only 7 environment variables (PATH, HOME, MSYSTEM, TERM, SYSTEMROOT, WINDIR, SYSTEMDRIVE). Python under `make` then has no `USERPROFILE`, Hugging Face cannot find a home → `make seed-full` failed at `search-index`, and during `nlp-run` each embedding failure was only logged (documents Done without vectors). From PowerShell all 71 variables pass and everything works | in Git Bash: `/c/msys64/usr/bin/env \| wc -l` vs `env \| wc -l` | **confirmed** on your machine (7 vs 79). Documented: run `make` from PowerShell/cmd with MSYS2 first on PATH (§2a) |
+| E2 | Medium (setup) | CRLF checkouts (`core.autocrlf=true`, no `.gitattributes`): `make seed` from cmd failed in `db_env.sh` with `$'\r'` | `make seed-full` from cmd | **fixed** `fix/line-endings` (+ `fix/generator-lf`, `fix/eval-doc-lf` so make leaves git clean), §2a |
 | I1 | Info | `web/src/pages/LoginPage.tsx` dev quick-fill buttons still contain the three demo passwords; `data/users_plaintext.csv` is committed (by design); old commits still contain them (no history rewrite) | | left as is |
-| I2 | Cosmetic | sentence-transformers progress bars and "unauthenticated requests to the HF Hub" warnings in the API log; `make seed` rewrites `data/csv/document.csv` with LF line endings (no content change) | | left |
+| I2 | Cosmetic | sentence-transformers progress bars and "unauthenticated requests to the HF Hub" warnings in the API log | | left (the `make seed` line-ending churn noted here earlier is fixed, §2a) |
+
+### 7a. B3: why the API responds before the commit, and the proposed fix (not applied)
+
+**Why.** `get_db` is `with pool.connection(): with conn.transaction(): set_context(); yield conn`, used
+as a plain `Depends(get_db)`. For a yield dependency FastAPI's default scope is `"request"`: the code after
+`yield`, which is the COMMIT, runs only after the response has been sent. Background tasks are part of
+sending the response. So the order is: route body → response sent → background task → COMMIT. The authors knew
+this (docstring of `api/app/analysis.py`). That is why `analyse_in_background` only hands the job to the
+worker pool and returns, and why `_analyse` retries "not found" 6 times with a growing sleep: the worker, on another
+pooled connection, cannot see the row until the request's COMMIT lands.
+
+**What would break if we committed first in the obvious ways.**
+* *Running the analysis inline in the route, or in the background task, before the commit*: it holds the
+  request's transaction and connection open for the whole NLP run (0.2 s to 15 s under load), and the
+  worker-pool design is lost.
+* *Committing inside the route (`db.commit()`)*: it breaks `get_db`'s `with conn.transaction()` block (psycopg
+  refuses a commit inside a transaction block), and the tests' savepoint override (`conftest._db`) would commit
+  test data for real.
+* *Moving the job to an "after commit" hook in `get_db`*: it works, but it needs new plumbing
+  (`request.state` queue, two code paths, and the `inline` fixture to rework).
+
+**Smallest safe fix (proposed).** Change `db=Depends(get_db)` to `db=Depends(get_db, scope="function")` in
+the two routes that schedule analysis: `POST /cases/{id}/documents` and `POST /documents/{id}/reanalyze`.
+FastAPI documents that, with `scope="function"`, the code after `yield` runs when the route function returns and
+**before the response is sent** (FastAPI 0.121+, we pin 0.165). The order becomes: route body → COMMIT →
+response → background task. This has four effects:
+* the 201/202 only goes out after the row is committed;
+* a commit failure becomes a proper error response instead of a false success;
+* the worker always finds the row, so the retry loop stays only as a safety net;
+* the connection goes back to the pool earlier.
+
+Nothing else changes. Other routes keep `"request"` scope, `get_current_user` has no yield (allowed under a
+function-scoped dependency), and `app.dependency_overrides[get_db]` keeps the scope of the `Depends`, so the
+conftest savepoint override and the `inline` fixture behave as before.
+Test to add on `fix/upload-commit-before-response`: with the real `get_db` (no override), patch
+`analysis.analyse_in_background` to look for the document from a **separate** connection and record what it
+sees. It must see the row; today it does not. Then delete the test document. **Not applied: waiting for your OK.**
+
+### 7b. Future work (not fixed, as agreed)
+
+* **B5**: drop `embedding` from the audit row in `trg_audit`, as `search_vector` already is (audit design decision).
+* **B6**: keyword search can't use the GIN index under RLS (`@@` is not LEAKPROOF). Matters only at scale; options
+  are a SECURITY DEFINER search function with an explicit visibility filter, or accepting it.
+* **B7**: no HNSW/IVFFlat index on `document.embedding` (decision 63). Add one when the corpus grows past a few
+  thousand documents.
+* **B9**: semantic search has no relevance cut-off. A minimum-score threshold (tuned on a held-out query set,
+  not on the test docs) or a "low relevance" label in the UI.
 
 ## 8. Still open from the handover
 
@@ -124,13 +214,14 @@ Case 26 (H.R.C. 2495/2026, Property; Lead adv.chakradhar.rai). Case 4 is Crimina
   (`mode=hybrid` → 422 treated as expected). `make embed` is `make search-index`.
 * **Pitch mentioning MongoDB**: the pitch is not in the repo or in `C:\Projects\lawfirm`; not checked. The repo itself
   mentions MongoDB only to say it is not used.
-* **Rehearsal**: not done. Before it, run `make logins` (LOGINS.md is no longer tracked), warm semantic search (B4), and
-  decide on B3/B5/B8.
+* **Rehearsal**: not done. Before it, run `make logins` (LOGINS.md is no longer tracked), start `make dev`
+  about 15 s early so the models finish loading (B4), and decide on B3 (and on moving the B8 column).
 * **Docker path**: still never run; `docker-compose.yml` still uses `pgvector/pgvector:pg16`.
 
 ## 9. Re-running
 
-API on :8000 and web on :5173 (`make dev`), freshly seeded DB, then from `legal-cms/`:
+From PowerShell or cmd (not Git Bash, E1), MSYS2 first on PATH: API on :8000 and web on :5173 (`make dev`),
+freshly seeded DB, then from `legal-cms/` (shown in bash syntax, the commands are the same):
 
 ```bash
 py=.venv/Scripts/python.exe
