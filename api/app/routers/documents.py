@@ -26,7 +26,9 @@ def upload(case_id: int,
            doc_type: DocType = Form(...),
            title: str | None = Form(None, max_length=250),
            hearing_no: int | None = Form(None, gt=0),
-           _u=Depends(require_roles("admin", "lawyer")), db=Depends(get_db)):
+           _u=Depends(require_roles("admin", "lawyer")),
+           # scope="function": COMMIT before the 201 is sent and before the analysis job is scheduled (B3)
+           db=Depends(get_db, scope="function")):
     require_visible_case(db, case_id)
     name = sanitize_filename(file.filename)
     data = read_limited(file, get_settings().max_upload_bytes)

@@ -1,10 +1,10 @@
 """Runs the NLP extractor (nlp/) for a document after an upload or a re-analyse request.
 
-Ordering matters: FastAPI runs a request's background tasks BEFORE it finishes the request's
-yield dependencies, i.e. before get_db() COMMITs the upload. A background task that analysed the
-document itself would therefore wait on a row that is not committed yet - and hold the upload
-transaction open while it waited. So the background task only hands the job to a small worker
-pool and returns; the request then commits, and the worker (retrying briefly) finds the document.
+Ordering: the upload and re-analyse routes use Depends(get_db, scope="function"), so their
+transaction COMMITs when the route returns, before the response is sent and before FastAPI runs the
+background task (with the default "request" scope the commit would come after both). The
+background task then only hands the job to a small worker pool and returns, so the analysis never
+holds a request's connection. The worker's brief retry on "not found" is kept as a safety net.
 
 Whose context: the worker runs with the REQUESTING user's context (the uploader, or whoever pressed
 Re-analyse), never an admin's. start_document_analysis() / save_nlp_analysis() re-check in the
@@ -136,7 +136,7 @@ def _analyse(user: TokenUser, doc_id: int, attempts: int = 6) -> None:
             log.info("document %s analysis as %s: %s (%.2fs)", doc_id, user.username, status,
                      time.perf_counter() - t0)             # skipped = not Pending (another worker has it)
             return
-        except Exception as exc:               # "Document N not found" until the upload has committed
+        except Exception as exc:               # e.g. "Document N not found"; safety net, the upload commits first (B3)
             log.warning("analysis of document %s, attempt %s: %s", doc_id, i + 1, exc.__class__.__name__)
         time.sleep(0.25 * (i + 1))
     log.error("document %s was not analysed after %s attempts; it stays Pending for `make nlp-run`",
