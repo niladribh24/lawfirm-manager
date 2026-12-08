@@ -8,13 +8,14 @@ make api                                # in a second terminal: http://localhost
 ```
 
 The demo writes to the database. Run `make seed-full` afterwards to restore the seeded state.
-Demo logins (from `data/users_plaintext.csv`):
+Demo logins (passwords are not repeated in the docs: run `make logins` and read `docs/LOGINS.md`;
+the `pw` helper in step 0 reads them from `data/users_plaintext.csv`):
 
-| role | username | password | notes |
-|---|---|---|---|
-| admin | `admin.office` | `Kaveri@9669!` | Firm Admin |
-| lawyer | `adv.chakradhar.rai` | `Monsoon@2364%` | lawyer 17, Lead on case 4 (19 cases) |
-| client | `sachin.angadi` | `Hampi@1977%` | client 29, owns overdue invoice 5 |
+| role | username | notes |
+|---|---|---|
+| admin | `admin.office` | Firm Admin |
+| lawyer | `adv.chakradhar.rai` | lawyer 17, Lead on case 4 (19 cases) |
+| client | `sachin.angadi` | client 29, owns overdue invoice 5 |
 
 ## 0. Health and login
 
@@ -22,11 +23,12 @@ Demo logins (from `data/users_plaintext.csv`):
 API=http://localhost:8000
 curl -s $API/health; echo
 
+pw() { awk -F, -v u="$1" '$1 == u {print $2}' data/users_plaintext.csv; }   # run from legal-cms/
 login() { curl -s -X POST $API/auth/login --data-urlencode "username=$1" --data-urlencode "password=$2" \
           | sed -E 's/.*"access_token":"([^"]+)".*/\1/'; }
-ADMIN=$(login admin.office 'Kaveri@9669!')
-LAWYER=$(login adv.chakradhar.rai 'Monsoon@2364%')
-CLIENT=$(login sachin.angadi 'Hampi@1977%')
+ADMIN=$(login admin.office "$(pw admin.office)")
+LAWYER=$(login adv.chakradhar.rai "$(pw adv.chakradhar.rai)")
+CLIENT=$(login sachin.angadi "$(pw sachin.angadi)")
 A="Authorization: Bearer $ADMIN"; L="Authorization: Bearer $LAWYER"; C="Authorization: Bearer $CLIENT"
 curl -s $API/auth/me -H "$L"; echo
 ```

@@ -99,11 +99,13 @@ The Docker path is written but was not run on the build machine (no Docker there
 
 ## Demo logins
 
-| role | username | password | sees |
-|---|---|---|---|
-| admin | `admin.office` | `Kaveri@9669!` | all 100 cases, 128 invoices, Users page, audit log |
-| lawyer | `adv.chakradhar.rai` | `Monsoon@2364%` | 19 assigned cases, the most of any lawyer (Lead on case 4) |
-| client | `sachin.angadi` | `Hampi@1977%` | own case M.C. 995/2023 and its invoices (one overdue) |
+| role | username | sees |
+|---|---|---|
+| admin | `admin.office` | all 100 cases, 128 invoices, Users page, audit log |
+| lawyer | `adv.chakradhar.rai` | 19 assigned cases, the most of any lawyer (Lead on case 4) |
+| client | `sachin.angadi` | own case M.C. 995/2023 and its invoices (one overdue) |
+
+Passwords are not repeated in the docs: run `make logins` and read `docs/LOGINS.md` (not committed).
 
 The full list (2 admins, 18 lawyers, 60 clients, with linked names and visible-case counts) is in
 [`docs/LOGINS.md`](docs/LOGINS.md), generated from `data/users_plaintext.csv` and the database by
