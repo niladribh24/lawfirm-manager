@@ -91,6 +91,21 @@ def main() -> int:
         shot(page, "lawyer_1_dashboard_before")
         r.check("lawyer: Dashboard shows the Urgent deadlines card", card.is_visible())
         open_documents(page, CASE)
+        # B8: at 1440 px (upload card shown) the table is wider than its card; the Analysis column must be
+        # reachable by scrolling the table's own wrapper horizontally (not cut off by an overflow:hidden parent)
+        reach = page.evaluate("""() => {
+            const t = document.querySelector('table'), w = t.parentElement;
+            const th = () => [...t.querySelectorAll('th')].find((h) => h.textContent.trim() === 'Analysis');
+            const before = th().getBoundingClientRect(), wr = w.getBoundingClientRect();
+            w.scrollLeft = w.scrollWidth;
+            const after = th().getBoundingClientRect();
+            const out = {overflowX: getComputedStyle(w).overflowX, scrollW: w.scrollWidth, clientW: w.clientWidth,
+                         visibleBefore: before.right <= wr.right, inside: after.left >= wr.left && after.right <= wr.right};
+            w.scrollLeft = 0;
+            return out; }""")
+        print(f"    documents table at 1440px: {reach}")
+        r.check("lawyer: Documents table Analysis column visible, or reachable by horizontal scroll",
+                reach["visibleBefore"] or (reach["overflowX"] in ("auto", "scroll") and reach["inside"]))
         page.get_by_role("button", name=re.compile(r"^Show insights for")).first.click()
         panel_text = page.locator("text=Analysis #").first
         panel_text.wait_for(timeout=10000)
