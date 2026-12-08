@@ -1,0 +1,16 @@
+# LF in the repository AND in every working copy, whatever core.autocrlf says.
+# bash (scripts/*.sh, the Makefile recipes), psql (*.sql), the .env loader and the seed
+# loader all break on CRLF; uploaded demo files must keep their exact character counts.
+* text=auto eol=lf
+
+# binaries: never converted
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.pdf   binary
+*.docx  binary
+*.zip   binary
+*.woff  binary
+*.woff2 binary
