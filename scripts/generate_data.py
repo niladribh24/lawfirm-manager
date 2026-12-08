@@ -2623,7 +2623,7 @@ def cell(v):
 
 def write_csv(path, cols, rows):
     with open(path, "w", newline="", encoding="utf-8") as fh:
-        w = csv.writer(fh)
+        w = csv.writer(fh, lineterminator="\n")       # LF on every OS (csv's default is \r\n)
         w.writerow(cols)
         for r in rows:
             w.writerow([cell(r.get(c)) for c in cols])
@@ -2638,13 +2638,13 @@ for child in OUT.iterdir():          # clear contents (not the folder itself: it
 for sub in ("csv", "documents", "invalid_rows"):
     (OUT / sub).mkdir(parents=True)
 for i, txt in DOC_TEXT.items():
-    (OUT / "documents" / f"{i}.txt").write_text(txt, encoding="utf-8")
+    (OUT / "documents" / f"{i}.txt").write_text(txt, encoding="utf-8", newline="\n")   # LF, not Windows CRLF
 for e in time_entries:
     e["hours"] = float(e["hours"])
 for t in LOAD_ORDER:
     write_csv(OUT / "csv" / f"{t}.csv", COLUMNS[t], DATA[t])
     write_csv(OUT / "invalid_rows" / f"{t}.csv", COLUMNS[t] + ["violation"], INVALID[t])
-with open(OUT / "nlp_gold.jsonl", "w", encoding="utf-8") as fh:
+with open(OUT / "nlp_gold.jsonl", "w", encoding="utf-8", newline="\n") as fh:
     for g in gold:
         fh.write(json.dumps(g, ensure_ascii=False) + "\n")
 write_csv(OUT / "users_plaintext.csv", ["username", "password", "role"], plaintext)
@@ -2832,6 +2832,12 @@ for t, rows in INVALID.items():
         check(tuple(cell(r.get(c)) for c in COLUMNS[t]) not in main_rows, f"invalid {t} row present in main CSV")
         check(bool(row_problems(t, r, external=True)), f"invalid {t} row not detected: {r['violation']}")
 
+# 16.11 LF line endings on every OS: the repository stores LF (.gitattributes), so CRLF output (Windows text
+# mode, csv's default \r\n) would show every generated file as modified after each `make seed`
+crlf = [str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()
+        and p.parent.name != "nlp_robustness" and p.name not in HAND_WRITTEN and b"\r" in p.read_bytes()]
+check(not crlf, f"{len(crlf)} generated file(s) contain CR characters, e.g. {crlf[:3]}")
+
 # --------------------------------------------------------------------------------------
 # 17. README + summary
 # --------------------------------------------------------------------------------------
@@ -2901,7 +2907,7 @@ the bulk load), then resets every identity sequence. `tests/db/validation_demo.s
 deadline_date (ISO or null), urgency_flag}}` - sections and citations are the exact surface strings,
 e.g. "Section 420 IPC", "Section 318 BNS", "(2019) 4 SCC 123".
 """
-(OUT / "README.md").write_text(readme, encoding="utf-8")
+(OUT / "README.md").write_text(readme, encoding="utf-8", newline="\n")
 
 print(f"\n{'table':<24}{'rows':>8}")
 print("-" * 32)
