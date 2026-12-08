@@ -227,7 +227,7 @@ This pass ran over two sessions; the first ran out of usage part-way, so everyth
 48. **Product name.** The product is just **"Legal Case Management System"**. The fictional firm name was
     removed from the generator, the data, the UI, `README.md` and `docs/demo_files/legal_notice_sunrise.txt`
     (now signed "Chakradhar Rai, Advocate"). Generic words such as "the firm" remain in UI copy. The demo
-    passwords are generated words such as `Kaveri@9669!` (a river) and were not changed, so the logins in
+    passwords are generated from words such as river names and were not changed, so the logins in
     older notes still work. The superseded outputs outside `legal-cms/` (`C:\Projects\lawfirm\data\`, see
     decision 25) still contain the old name and were left untouched on purpose.
 49. **Accounts.** `app_user.is_active` (default true). `set_app_context()` only accepts active users, so

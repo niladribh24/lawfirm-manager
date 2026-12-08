@@ -52,13 +52,13 @@ If the demo errors with "connection refused", run `make up` first.
 
 ### 2.1 Same page, three users (Row-Level Security)
 
-Log in (quick-fill buttons on the login page) and open **Dashboard**, then **Cases**:
+Log in (quick-fill buttons on the login page; passwords in `docs/LOGINS.md`, from `make logins`) and open **Dashboard**, then **Cases**:
 
 | user | dashboard stat cards | Cases page total |
 |---|---|---|
-| admin `admin.office` / `Kaveri@9669!` | 70 open cases · 7 hearings in 7 days · 37 overdue (₹21,24,665) · billed ₹1,12,43,925 | 100 |
-| lawyer `adv.chakradhar.rai` / `Monsoon@2364%` | 11 open · 2 hearings · 5 overdue (₹1,78,860) · billed ₹11,51,385 | 19 |
-| client `sachin.angadi` / `Hampi@1977%` | 0 open · 0 hearings · 1 overdue (₹16,520) · billed to you ₹42,480 | 1 (M.C. 995/2023) |
+| admin `admin.office` | 70 open cases · 7 hearings in 7 days · 37 overdue (₹21,24,665) · billed ₹1,12,43,925 | 100 |
+| lawyer `adv.chakradhar.rai` | 11 open · 2 hearings · 5 overdue (₹1,78,860) · billed ₹11,51,385 | 19 |
+| client `sachin.angadi` | 0 open · 0 hearings · 1 overdue (₹16,520) · billed to you ₹42,480 | 1 (M.C. 995/2023) |
 
 Point out: the API code runs the **same SQL** for all three users. Only the database's RLS policies differ.
 The client gets no "caseload" or "revenue" charts, and the nav shows only Dashboard, Cases, Search and Help.
