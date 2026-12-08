@@ -100,13 +100,17 @@ flowchart TB
 You need Git for Windows (for **Git Bash**), MSYS2 (for `make`), Python 3.11, Node.js 20 or later, and the
 PostgreSQL 16+ binaries (the EDB installer is fine; its Windows service is not used). Docker is optional.
 
-Open **Git Bash** in the `legal-cms` folder. If `make` is not found, run
-`export PATH="$PATH:/c/msys64/usr/bin"` first, or call `/c/msys64/usr/bin/make.exe`.
+Open **PowerShell** (or cmd) in the `legal-cms` folder, **not Git Bash**: `make` comes from MSYS2, and
+MSYS2 programs started from Git Bash lose most environment variables, so `make seed-full` fails. Put MSYS2
+in front of PATH first (if it comes last, `bash` can resolve to WSL and the recipes run inside Linux):
+PowerShell `$env:Path = "C:\msys64\usr\bin;" + $env:Path`, cmd `set PATH=C:\msys64\usr\bin;%PATH%`.
+See the README ("Run make from PowerShell or cmd") for a permanent setting.
 
 ```bash
-py -3.11 -m venv .venv && make venv   # once: Python packages for the data generator and the API
+py -3.11 -m venv .venv                 # once
+make venv                              # once: Python packages for the data generator and the API
 make up                                # start a private PostgreSQL cluster (./.pgdata, localhost:5433)
-make reset                             # create the schema: db/01_schema.sql ... db/07_nlp_search.sql
+make reset                             # create the schema: db/01_schema.sql ... db/08_document_embeddings.sql
 make seed-full                         # generate + load the synthetic data, then analyse every document (about 60 s)
 make dev                               # API on :8000 and web app on :5173 together; Ctrl+C stops both
 make logins                            # optional: write docs/LOGINS.md with every demo login

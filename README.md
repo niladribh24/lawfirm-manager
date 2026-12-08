@@ -72,10 +72,37 @@ major version):
 3. Restart the cluster: `make down && make up`.
 4. Check: `make psql`, then `SELECT default_version FROM pg_available_extensions WHERE name = 'vector';`
    should print `0.8.6`. `make reset` creates the extension in the database.
-In **Git Bash**, from `legal-cms/` (on Windows, `make` is `/c/msys64/usr/bin/make.exe` — add `C:\msys64\usr\bin` to PATH or use that path):
+
+### Run `make` from PowerShell or cmd, not Git Bash
+
+`make` is MSYS2's (`C:\msys64\usr\bin\make.exe`). **Do not run it from Git Bash**: Git Bash and MSYS2 use
+two different runtimes, and MSYS2 programs started from Git Bash receive only 7 environment variables
+(check: `/c/msys64/usr/bin/env | wc -l` vs `env | wc -l`). Without `USERPROFILE` the embedding model
+cannot find its cache, so `make seed-full` fails at `search-index`.
+
+Put `C:\msys64\usr\bin` **in front of** the rest of PATH. If it comes last, `bash` can resolve to the WSL
+launcher (`...\WindowsApps\bash.exe` or `System32\bash.exe`) and the Makefile recipes run inside Linux.
+
+```powershell
+# PowerShell, this window only
+$env:Path = "C:\msys64\usr\bin;" + $env:Path
+```
+
+```bat
+:: cmd, this window only
+set PATH=C:\msys64\usr\bin;%PATH%
+```
+
+To make it permanent, add `C:\msys64\usr\bin` to the **System** PATH (System Properties → Environment
+Variables, as administrator) and move it above `%SystemRoot%\system32`; the user PATH comes after the
+system PATH, which is too late. Check with `make -v` and that `bash -c "uname -s"` prints `MSYS_NT-...`.
+Git Bash is still fine for `git`, `curl` (`docs/api_demo.md`) and `psql`.
+
+From `legal-cms/`, in PowerShell or cmd:
 
 ```bash
-py -3.11 -m venv .venv && make venv     # Python deps for the generator and the API
+py -3.11 -m venv .venv
+make venv                                # Python deps for the generator and the API
 make up                                  # private PostgreSQL cluster in ./.pgdata on localhost:5433
 make reset && make seed-full             # schema db/01..08 + synthetic data (today = 2026-11-30) + NLP analysis + search embeddings
 make dev                                 # API :8000 + web :5173 together (Ctrl+C stops them)
