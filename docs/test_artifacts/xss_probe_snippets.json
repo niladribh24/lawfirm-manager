@@ -1,0 +1,9 @@
+{
+  "doc_id": 199,
+  "case_id": 7,
+  "marker": "zqxjvorpalwidget",
+  "snippets": {
+    "keyword": "Notice regarding <mark>zqxjvorpalwidget</mark> lease premises.\n window.__xss=1;alert('xss-script') \n \n hover    bold  &lt;escaped&gt; &amp;\nThe tenant shall vacate the <mark>zqxjvorpalwidget</mark> premises. Rent agreement for commercial premises",
+    "semantic": "Notice regarding zqxjvorpalwidget lease premises.\n<script>window.__xss=1;alert('xss-script')</script>\n<img src=x onerror=\"window.__xss=2;alert('xss-img')\">\n<mark onmouseover=\"alert('xss-mark')\">hover</mark> </mark><b>bold</b> &lt;escaped&gt; &amp;\nThe tenant shall vacate the zqxj"
+  }
+}
