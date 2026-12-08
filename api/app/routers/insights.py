@@ -62,7 +62,8 @@ def document_analysis(doc_id: int, _u=Depends(require_roles(*ANY_ROLE)), db=Depe
              summary="Queue a fresh analysis (admin, the case's lawyers). Runs in the background as the caller; "
                      "the result is a new analysis_no, earlier ones are kept")
 def reanalyze(doc_id: int, background: BackgroundTasks,
-              user: TokenUser = Depends(require_roles("admin", "lawyer")), db=Depends(get_db)):
+              user: TokenUser = Depends(require_roles("admin", "lawyer")),
+              db=Depends(get_db, scope="function")):     # COMMIT before the 202 and the job (B3)
     if scalar(db, "SELECT 1 FROM document WHERE doc_id = %s", (doc_id,)) is None:     # RLS: hidden == missing
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Document {doc_id} not found")
     # Done | Failed -> Pending; the database refuses (P0001 -> 422) for a run in progress unless admin,
