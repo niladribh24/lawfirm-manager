@@ -15,7 +15,7 @@ help:
 	@echo "make down             stop it"
 	@echo "make reset            drop + recreate the database and apply db/01..08"
 	@echo "make seed             generate data/ (scripts/generate_data.py) and load it (scripts/load_data.sh)"
-	@echo "make seed-full        seed + nlp-run: the normal setup, every document analysed (Done)"
+	@echo "make seed-full        seed + nlp-run + search-index: the normal setup, every document analysed (Done) and indexed"
 	@echo "make demo-validation  run tests/db/validation_demo.sql (as owner)"
 	@echo "make demo-security    run tests/db/security_demo.sql (as app_api)"
 	@echo "make test             run both demos, fail on unexpected results"
@@ -29,8 +29,8 @@ help:
 	@echo "make logins           write docs/LOGINS.md (demo usernames + passwords, from the seeded DB)"
 	@echo "make nlp-run          analyse every Pending document (nlp/extract.py -> nlp_analysis)"
 	@echo "make nlp-eval         score the extractor against data/nlp_gold.jsonl, write docs/nlp_evaluation.md"
-	@echo "make search-index    backfill missing semantic search embeddings"
-	@echo "make search-eval     compare keyword and semantic retrieval against the running API"
+	@echo "make search-index     backfill missing semantic search embeddings"
+	@echo "make search-eval      compare keyword and semantic retrieval against the running API"
 
 venv:
 	[ -d .venv ] || python -m venv .venv      # create it yourself first to pick a version, e.g. py -3.11 -m venv .venv

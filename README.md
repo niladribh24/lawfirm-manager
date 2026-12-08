@@ -55,13 +55,29 @@ ER mapping: [`docs/er_to_relational.md`](docs/er_to_relational.md) · every desi
 ## Local setup on Windows (no Docker)
 
 Prerequisites: Git for Windows (Git Bash), MSYS2 (for `make`), Python 3.11, Node.js 20+, PostgreSQL 16+
-binaries (e.g. the EDB installer; only the binaries are used, not its service).
+binaries (e.g. the EDB installer; only the binaries are used, not its service), and the **pgvector**
+extension installed into those binaries (next section). Set `DB_MODE=local` in `.env` so the scripts keep
+using the local cluster even if Docker Desktop is running.
+
+### Installing pgvector on Windows
+
+`db/08_document_embeddings.sql` runs `CREATE EXTENSION vector`, so `make reset` fails at db/08 without it.
+The tested setup is the prebuilt **pgvector 0.8.6 for PostgreSQL 18** from
+<https://github.com/andreiramani/pgvector_pgsql_windows> (pick the release that matches your PostgreSQL
+major version):
+
+1. Download and unzip the release for your PostgreSQL version.
+2. As administrator, copy `vector.dll` into `C:\Program Files\PostgreSQL\18\lib\`, and `vector.control`
+   plus every `vector--*.sql` file into `C:\Program Files\PostgreSQL\18\share\extension\`.
+3. Restart the cluster: `make down && make up`.
+4. Check: `make psql`, then `SELECT default_version FROM pg_available_extensions WHERE name = 'vector';`
+   should print `0.8.6`. `make reset` creates the extension in the database.
 In **Git Bash**, from `legal-cms/` (on Windows, `make` is `/c/msys64/usr/bin/make.exe` — add `C:\msys64\usr\bin` to PATH or use that path):
 
 ```bash
 py -3.11 -m venv .venv && make venv     # Python deps for the generator and the API
 make up                                  # private PostgreSQL cluster in ./.pgdata on localhost:5433
-make reset && make seed-full             # schema db/01..07 + synthetic data (today = 2026-11-30) + NLP analysis
+make reset && make seed-full             # schema db/01..08 + synthetic data (today = 2026-11-30) + NLP analysis + search embeddings
 make dev                                 # API :8000 + web :5173 together (Ctrl+C stops them)
 make logins                              # docs/LOGINS.md: every demo login (run again after make seed-full)
 ```
@@ -73,7 +89,8 @@ Swagger UI: http://localhost:8000/docs).
 `C:\Program Files\PostgreSQL\{16,17,18}\bin`.
 
 `make seed` alone loads the documents as `Pending` (as if just uploaded); `make seed-full` = `make seed` +
-`make nlp-run` (about 30 s more), so every document shows its insights. Use `seed-full` for demos.
+`make nlp-run` + `make search-index`, so every document shows its insights and is in semantic search.
+Use `seed-full` for demos.
 
 **Windows notes.** Docker mode is chosen only when the Docker daemon is actually running (`docker info`);
 with Docker Desktop installed but stopped, the scripts use the local cluster (`DB_MODE=local` forces it).
@@ -147,7 +164,8 @@ legal-cms/
 
 Choose **Semantic** on the Search page to search by meaning, or use
 `GET /search?mode=semantic&q=...`. Keyword search remains the default and supports
-quoted phrases and exclusions. Case-title and case-number lookup works in both modes.
+quoted phrases and exclusions. The modes are `keyword` and `semantic` only; there is no
+hybrid mode (any other `mode` value is a 422). Case-title and case-number lookup works in both modes.
 
 Fresh databases apply `db/08_document_embeddings.sql` automatically. For an existing
 Phase 2 database, install pgvector for your PostgreSQL version and apply that migration
