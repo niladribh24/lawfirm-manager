@@ -1,6 +1,6 @@
 # Integration and test report: all phases
 
-Date: 8 Dec 2026 (final re-run 17:33–17:45 from cmd/PowerShell) · branch `integration/all-phases` · local only, nothing pushed.
+Date: 8 Dec 2026 (final re-run 17:51–18:01 from cmd/PowerShell) · branch `integration/all-phases`, fast-forwarded to `main` and pushed with the phase1–phase4 tags.
 Machine: Windows 11, PostgreSQL 18.6 (private cluster `.pgdata`, port 5433, `DB_MODE=local`),
 pgvector 0.8.6 (prebuilt for PG 18), Python 3.11.0 venv, Node + Vite 6, MSYS2 make, Edge 158 for the browser run.
 
@@ -18,7 +18,7 @@ as two commits on top of `feature/nlp-phase2`. The history is linear, and each p
 | `phase4` (tag), `origin/main` | `60177bf` | phase3 | semantic RLS test, api_demo §6, demo_script part 4, `search_evaluation.md`, `make search-eval`, security demo S5 |
 
 As agreed, local `main` was fast-forwarded to `60177bf` (no merge commits) and `integration/all-phases`
-was created from it. There were **no conflicts**. Ten fix branches were merged in with `--no-ff`, so any
+was created from it. There were **no conflicts**. Twelve fix branches were merged in with `--no-ff`, so any
 one of them can be dropped; all merged cleanly. The first five branch off `60177bf`, the rest off
 `integration/all-phases`.
 db/01→08 apply in numeric order, and no object is defined in two migrations (checked by script).
@@ -36,6 +36,8 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 | `fix/warm-embedding-model` | bug B4 (below) + test |
 | `fix/generator-lf` | `generate_data.py` writes LF; new self-check 16.11 (§2a) |
 | `fix/eval-doc-lf` | `eval_nlp.py` writes `nlp_evaluation.md` with LF (§2a); output only, scoring untouched |
+| `fix/upload-commit-before-response` | bug B3 (below) + test, approved after §7a |
+| `fix/documents-analysis-column` | bug B8 (below) + browser check, approved |
 
 ## 2. Make targets
 
@@ -59,8 +61,10 @@ db/01→08 apply in numeric order, and no object is defined in two migrations (c
 
 Final run (after all fixes): every target above run again **from cmd.exe** (`set PATH=C:\msys64\usr\bin;%PATH%`,
 then `make ...`), on the LF working copy: down, up, reset 3.3 s, seed-full 74 s (158 analysed, 0 failed),
-logins, test, demo-validation, demo-security, **api-test 68 passed**, nlp-eval (doc unchanged), search-eval
+logins, test, demo-validation, demo-security, api-test 68 passed, nlp-eval (doc unchanged), search-eval
 (same numbers), web-build, dev: all exit 0. The stress and UI scripts in §3 to §5 were run from PowerShell/cmd too.
+After the B3/B8 fixes, again from cmd: reset, seed-full (158 analysed, 0 failed), logins, **api-test 69 passed**,
+web-build, dev (embedding model loaded 7.5 s after start); `git status` clean after seeding.
 
 ## 2a. Windows environment: line endings and Git Bash
 
@@ -111,10 +115,19 @@ logins, test, demo-validation, demo-security, **api-test 68 passed**, nlp-eval (
 search_upload 55/55, 40 parallel uploads 4/4 (40/40 Done; request p50 76 ms; upload→Done p50 23.0 s / max 31.9 s,
 wall 46 s, twice the first run), re-analyse race 6/6 (5 rounds: 35× 202, 5× 422, 0 5xx), latesave 4/4,
 read load 0 errors (p50 37 ms, semantic p50 537 ms, 76.5 req/s), stuck doc 60 → `make nlp-run` → Done.
-The slower upload→Done is most likely memory pressure: during this run only 1.3 GB of 23.7 GB RAM was free.
-Claude Code then **stopped `make dev` and the stress batch because the system was low on memory**, so
-`verify-reclaim`, `integrity.py` and `auth_checks.py` **were not re-run** in the final pass (their earlier results
-above stand). The DB is therefore **not** in the demo state: run `make reset && make seed-full && make logins`.
+Only 1.3 GB of 23.7 GB RAM was free during that run, and Claude Code stopped `make dev` and the stress batch
+for low memory before `verify-reclaim`, `integrity.py` and `auth_checks.py`.
+
+**After the B3/B8 fixes (5.4 GB free, freshly seeded DB):**
+
+| check | result |
+|---|---|
+| `read_after_write.py` (B3, new) | **15/15** uploads readable by an immediate `GET` after the 201 (before the fix: 11/15, 4× 404); **15/15** re-analyses show Pending/Processing immediately after the 202 |
+| 40 parallel uploads | 4/4, 40/40 Done, request p50 53 ms / max 106 ms; upload→Done **p50 17.3 s** / p95 24.7 / max 25.7 s, wall 35 s. Better than the 23 s under memory pressure, **not back to 11.5 s**. The B3 fix only moves the COMMIT, not the analysis work. The machine sat at 26 % CPU while idle (OneDrive syncing), and the worker pool (2) shares the CPU with it, so I treat 11–17 s as run-to-run spread on this laptop |
+| stuck doc 60 → `make nlp-run` → `verify-reclaim` | 2/2: Done, re-run saved as the original requester (user 3) |
+| `integrity.py` | 12/12 (215 documents, all Done) |
+| `auth_checks.py` | 31/31 |
+| `ui_walkthrough.py` / `ui_search_bar.py` | **25/25** / 6/6 |
 
 ## 5. UI (headless Edge, `scripts/stress/ui_walkthrough.py`, screenshots `docs/test_artifacts/ui_*.png`)
 
@@ -128,9 +141,10 @@ Case 26 (H.R.C. 2495/2026, Property; Lead adv.chakradhar.rai). Case 4 is Crimina
   semantic hits only from own cases. Unrelated client: card does not list it; the case page shows not found, with no case number.
 * One console error per run, the expected 404 for the unrelated client.
 * `ui_search_bar.py` (B2): 4/6 before the fix, 6/6 after (final run 6/6: query box 819 px next to a 160 px select at 1440 px).
-* Final run (PowerShell, after all fixes, freshly seeded DB): walkthrough **24/24**, including the B8 check
-  (table 865 px in a 737 px wrapper with `overflow-x: auto`; scrolled right, the Analysis column is inside the card).
-  **All screenshots in `docs/test_artifacts/` are from this run**, so they show the B2 fix.
+* Final run (PowerShell, after all fixes incl. B3 and B8, freshly seeded DB): walkthrough **25/25**. B8 checks: the
+  Analysis column is visible at 1440 px without scrolling, and every row's badge is inside the visible table area.
+  **All screenshots in `docs/test_artifacts/` are from this run** (B2 and B8 fixes visible; `ui_lawyer_4_*` shows
+  the "deadline in 3 days" badge next to the document name).
 
 ## 6. Docs
 
@@ -148,19 +162,19 @@ Case 26 (H.R.C. 2495/2026, Property; Lead adv.chakradhar.rai). Case 4 is Crimina
 |---|---|---|---|---|
 | B1 | Medium | Any U+0000 in a JSON body, query string or login form → **500** "Internal database error" (psycopg refuses the parameter client-side, no SQLSTATE). Nothing stored | `GET /search?q=a%00b`, `POST /auth/login` with `username=a%00b` | **fixed** `fix/nul-byte-500` (→ 422 `invalid_value`), test `test_nul_character_is_a_clean_422_not_a_500` |
 | B2 | Medium (on the demo screen) | Phase 3 mode `<select>` (`.input` = `w-full`) squeezes the /search query box to **50 px** at desktop widths | open /search at 1440 px | **fixed** `fix/search-mode-select-width`, check `scripts/stress/ui_search_bar.py` |
-| B3 | Low–Medium | Upload (201) and reanalyse (202) **respond before their transaction commits**. `get_db` is a yield dependency with the default `scope="request"`, so its COMMIT runs after the response is sent, and the background task runs before that. In 4/15 uploads an immediate `GET /documents/{id}` gave 404 (lag up to 0.3 s). A commit failure after the response would be a false success. Plain writes are fine (0/30) | upload, then GET the id at once | **open, waiting for your OK**. Proposed fix: `Depends(get_db, scope="function")` on these two routes only (FastAPI ≥ 0.121; we have 0.165), see §7a |
+| B3 | Low–Medium | Upload (201) and reanalyse (202) **respond before their transaction commits**. `get_db` is a yield dependency with the default `scope="request"`, so its COMMIT runs after the response is sent, and the background task runs before that. In 4/15 uploads an immediate `GET /documents/{id}` gave 404 (lag up to 0.3 s). A commit failure after the response would be a false success. Plain writes are fine (0/30) | upload, then GET the id at once | **fixed** `fix/upload-commit-before-response`: `Depends(get_db, scope="function")` on these two routes only (§7a). Test `test_upload_and_reanalyse_commit_before_the_job_is_scheduled` (failed before: the job saw no document). `read_after_write.py`: 15/15 (was 11/15) |
 | B4 | Low–Medium (demo) | Embedding model was loaded lazily: the first semantic search after an API start took 9–10.5 s (18 s in a new process incl. HF Hub check); spaCy was warmed at startup, MiniLM was not | `make api`, then one semantic search | **fixed** `fix/warm-embedding-model`: `_warm_up` also embeds a short string; a load failure is logged, and search retries on first use. Fresh API, after warm-up: first semantic search **9.25 s → 0.09 s**. Test `test_startup_warm_up_loads_spacy_and_the_embedding_model`. The warm-up takes about 7–12 s after start, in the background |
 | B5 | Low | `trg_audit` strips `search_vector` but **not `embedding`**: every document UPDATE after indexing stores the 384-float vector in old/new data (158 rows after seed; also shown in the audit diff panel) | `SELECT new_data->'embedding' FROM audit_log WHERE table_name='document'` | **open**: one-line `- 'embedding'` in `trg_audit`, but it is the audit design, your call |
 | B6 | Low (scale) | Keyword search never uses the GIN index for app roles: `@@` (`ts_match_vq`) is not LEAKPROOF, so RLS evaluates it after the policy; superuser plan uses the index. 9.6 ms at 229 docs | EXPLAIN as lawyer vs superuser | **open** (RLS design) |
 | B7 | Low (scale) | No ANN (HNSW) index on `embedding`; exact scan | | by design (decision 63) |
-| B8 | Low (UI) | Documents table (865 px) scrolls inside its 737 px card at 1440 px with the upload card shown; the **Analysis badge column starts off-screen**, which demo step 3.7 asks the presenter to watch | case Documents tab at 1440 px | **reachable, no change made**. The table's own wrapper is already `overflow-auto` (`Table` in `web/src/components/ui.tsx`), so `overflow-x-auto` would change nothing. Scrolled right, the Analysis header sits inside the card (866–961 within 289–1026 px). New check in `ui_walkthrough.py` (passes). If the badge should be visible **without** scrolling: move the Analysis column next to Document (one-line column order change), your call |
+| B8 | Low (UI) | Documents table (865 px) scrolls inside its 737 px card at 1440 px with the upload card shown; the **Analysis badge column starts off-screen**, which demo step 3.7 asks the presenter to watch | case Documents tab at 1440 px | **fixed** `fix/documents-analysis-column`: Analysis is now the column after Document, so the badge is visible without scrolling (the wrapper was already `overflow-auto`, so Type/Uploaded/Size scroll instead). `ui_walkthrough.py` checks it: failed before, passes now |
 | B9 | Low (UX) | Semantic mode has no relevance cut-off: always returns `limit` hits, even unrelated ones (client gets their family-court order for "renting commercial premises") | | **open**, note for the demo narration |
 | E1 | Medium (setup) | **Environment:** MSYS2 programs started from this session's Git Bash receive only 7 environment variables (PATH, HOME, MSYSTEM, TERM, SYSTEMROOT, WINDIR, SYSTEMDRIVE). Python under `make` then has no `USERPROFILE`, Hugging Face cannot find a home → `make seed-full` failed at `search-index`, and during `nlp-run` each embedding failure was only logged (documents Done without vectors). From PowerShell all 71 variables pass and everything works | in Git Bash: `/c/msys64/usr/bin/env \| wc -l` vs `env \| wc -l` | **confirmed** on your machine (7 vs 79). Documented: run `make` from PowerShell/cmd with MSYS2 first on PATH (§2a) |
 | E2 | Medium (setup) | CRLF checkouts (`core.autocrlf=true`, no `.gitattributes`): `make seed` from cmd failed in `db_env.sh` with `$'\r'` | `make seed-full` from cmd | **fixed** `fix/line-endings` (+ `fix/generator-lf`, `fix/eval-doc-lf` so make leaves git clean), §2a |
 | I1 | Info | `web/src/pages/LoginPage.tsx` dev quick-fill buttons still contain the three demo passwords; `data/users_plaintext.csv` is committed (by design); old commits still contain them (no history rewrite) | | left as is |
 | I2 | Cosmetic | sentence-transformers progress bars and "unauthenticated requests to the HF Hub" warnings in the API log | | left (the `make seed` line-ending churn noted here earlier is fixed, §2a) |
 
-### 7a. B3: why the API responds before the commit, and the proposed fix (not applied)
+### 7a. B3: why the API responded before the commit, and the fix (applied after your OK)
 
 **Why.** `get_db` is `with pool.connection(): with conn.transaction(): set_context(); yield conn`, used
 as a plain `Depends(get_db)`. For a yield dependency FastAPI's default scope is `"request"`: the code after
@@ -180,7 +194,7 @@ pooled connection, cannot see the row until the request's COMMIT lands.
 * *Moving the job to an "after commit" hook in `get_db`*: it works, but it needs new plumbing
   (`request.state` queue, two code paths, and the `inline` fixture to rework).
 
-**Smallest safe fix (proposed).** Change `db=Depends(get_db)` to `db=Depends(get_db, scope="function")` in
+**Smallest safe fix (applied).** Change `db=Depends(get_db)` to `db=Depends(get_db, scope="function")` in
 the two routes that schedule analysis: `POST /cases/{id}/documents` and `POST /documents/{id}/reanalyze`.
 FastAPI documents that, with `scope="function"`, the code after `yield` runs when the route function returns and
 **before the response is sent** (FastAPI 0.121+, we pin 0.165). The order becomes: route body → COMMIT →
@@ -193,9 +207,14 @@ response → background task. This has four effects:
 Nothing else changes. Other routes keep `"request"` scope, `get_current_user` has no yield (allowed under a
 function-scoped dependency), and `app.dependency_overrides[get_db]` keeps the scope of the `Depends`, so the
 conftest savepoint override and the `inline` fixture behave as before.
-Test to add on `fix/upload-commit-before-response`: with the real `get_db` (no override), patch
-`analysis.analyse_in_background` to look for the document from a **separate** connection and record what it
-sees. It must see the row; today it does not. Then delete the test document. **Not applied: waiting for your OK.**
+Test (`api/tests/test_commit_before_response.py`): it uses the real `get_db` with no override and replaces the scheduled
+job with a probe that reads the document from a **separate** connection. Before the fix the probe saw nothing
+after the upload. Now it sees `Pending` after the upload and `Pending` after a re-analyse of a Failed document.
+The test commits for real and deletes its document again; the audit rows stay. The `analysis.py` docstring now
+describes the new order, and the retry on "not found" is kept as a safety net. Checked in the FastAPI 0.165
+source: an override is rebuilt with the scope of its `Depends`, and the exit stack is chosen by that scope.
+Upload and re-analyse responses are otherwise unchanged (same codes and bodies). The 201/202 now also waits for the COMMIT,
+which takes a few milliseconds (request p50 53 ms in the 40-upload run).
 
 ### 7b. Future work (not fixed, as agreed)
 
@@ -214,8 +233,8 @@ sees. It must see the row; today it does not. Then delete the test document. **N
   (`mode=hybrid` → 422 treated as expected). `make embed` is `make search-index`.
 * **Pitch mentioning MongoDB**: the pitch is not in the repo or in `C:\Projects\lawfirm`; not checked. The repo itself
   mentions MongoDB only to say it is not used.
-* **Rehearsal**: not done. Before it, run `make logins` (LOGINS.md is no longer tracked), start `make dev`
-  about 15 s early so the models finish loading (B4), and decide on B3 (and on moving the B8 column).
+* **Rehearsal**: not done. Before it, run `make logins` (LOGINS.md is no longer tracked) and start `make dev`
+  about 15 s early so the models finish loading (B4).
 * **Docker path**: still never run; `docker-compose.yml` still uses `pgvector/pgvector:pg16`.
 
 ## 9. Re-running
@@ -226,7 +245,7 @@ freshly seeded DB, then from `legal-cms/` (shown in bash syntax, the commands ar
 ```bash
 py=.venv/Scripts/python.exe
 $py scripts/stress/rls_isolation.py;  $py scripts/stress/auth_checks.py   # auth locks one client login for 15 min in that API process
-$py scripts/stress/input_validation.py; $py scripts/stress/search_upload.py
+$py scripts/stress/input_validation.py; $py scripts/stress/search_upload.py; $py scripts/stress/read_after_write.py
 $py scripts/stress/concurrency.py uploads --n 40 --workers 20; $py scripts/stress/concurrency.py race; $py scripts/stress/concurrency.py latesave
 $py scripts/stress/concurrency.py stuck --doc 60 [--orphan]   # then make nlp-run (or restart the API), then verify-reclaim
 $py scripts/stress/read_load.py --n 400 --concurrency 10; $py scripts/stress/integrity.py
