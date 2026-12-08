@@ -41,7 +41,7 @@ export default function SearchPage() {
             <input className="input h-10 pl-9" placeholder='e.g. arbitration, "legal notice" -lease' value={input}
               onChange={(e) => setInput(e.target.value)} autoFocus />
           </label>
-          <select aria-label="Search mode" className="input h-10" value={mode}
+          <select aria-label="Search mode" className="input h-10 shrink-0 sm:w-40" value={mode}
             onChange={(e) => setSp({ q, mode: e.target.value })}>
             <option value="keyword">Keyword</option>
             <option value="semantic">Semantic</option>
