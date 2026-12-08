@@ -80,6 +80,12 @@ def _db_error(exc: psycopg.Error) -> JSONResponse:
             return JSONResponse(status_code=status, content=error_body(
                 code, message, field=field, source="database",
                 hint=diag.message_hint if isinstance(exc, pgerr.RaiseException) else None))
+    if isinstance(exc, psycopg.DataError) and diag.sqlstate is None:
+        # raised by psycopg itself while adapting a parameter, before anything reached the server:
+        # bad input, not a server fault (e.g. U+0000, which PostgreSQL text cannot hold)
+        message = ("Text must not contain NUL (U+0000) characters" if "NUL" in str(exc)
+                   else "A value in the request cannot be stored")
+        return JSONResponse(status_code=422, content=error_body("invalid_value", message, source="api"))
     # anything else: log it (no parameters - they may contain personal data), answer generically
     log.error("unhandled database error %s: %s", diag.sqlstate, diag.message_primary)
     return JSONResponse(status_code=500, content=error_body("database_error", "Internal database error",

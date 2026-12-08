@@ -113,3 +113,16 @@ def test_db_rejects_hearing_in_the_past_but_api_accepts_the_shape(client, admin,
     body = {"hearing_date": "2026-11-29", "purpose": "Evidence", "judge_id": c["judge_id"]}
     assert_error(client.post(f"/cases/{c['case_id']}/hearings", json=body, headers=admin), 422, "database",
                  contains="in the past")
+
+
+def test_nul_character_is_a_clean_422_not_a_500(client, admin):
+    """PostgreSQL text cannot hold U+0000; psycopg refuses such a value before sending it (DataError with
+    no SQLSTATE). That is bad input, so it must be a 422 - in a JSON body, a query string or a login form."""
+    body = {"client_type": "Individual", "fname": "Nul", "lname": "Probe", "email": "nul.probe@example.com",
+            "street": "1 MG Road", "city": "Benga\u0000luru", "pincode": "560001", "phones": ["+919876543210"]}
+    assert_error(client.post("/clients", json=body, headers=admin), 422, "api", "invalid_value", contains="NUL")
+    for mode in ("keyword", "semantic"):
+        assert_error(client.get("/search", params={"q": "lease\x00 agreement", "mode": mode}, headers=admin),
+                     422, "api", "invalid_value")
+    assert_error(client.get("/cases", params={"q": "ab\x00c"}, headers=admin), 422, "api", "invalid_value")
+    assert_error(client.post("/auth/login", data={"username": "adm\x00in", "password": "x"}), 422, "api", "invalid_value")
