@@ -9,12 +9,15 @@
 
 ## 0. Before the demo (5 minutes earlier)
 
-Git Bash, in `legal-cms/` (`make` = `/c/msys64/usr/bin/make.exe` if MSYS2 is not on PATH):
+**PowerShell or cmd** (not Git Bash, see README "Run make from PowerShell or cmd"), in `legal-cms/`,
+with `C:\msys64\usr\bin` at the front of PATH:
 
 ```bash
-make up && make reset && make seed-full   # fresh data, every document analysed and indexed
-make dev                               # API :8000 + web :5173 (or `make api` and `make web` in two terminals)
-make logins                            # optional: docs/LOGINS.md lists every demo login
+make up
+make reset
+make seed-full      # fresh data, every document analysed and indexed
+make logins         # docs/LOGINS.md lists every demo login (not in git)
+make dev            # API :8000 + web :5173 (or `make api` and `make web` in two terminals)
 ```
 
 Records created during the demo (Asha's account, her case, the new invoice) get whatever id the database
