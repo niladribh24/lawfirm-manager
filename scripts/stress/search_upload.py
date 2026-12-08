@@ -148,7 +148,8 @@ def main() -> int:
     (ROOT / "docs" / "test_artifacts").mkdir(parents=True, exist_ok=True)
     out_file = ROOT / "docs" / "test_artifacts" / "xss_probe_snippets.json"
     out_file.write_text(json.dumps({"doc_id": doc_id, "case_id": cid, "marker": XSS_MARKER, "snippets": snippets},
-                                   indent=2, ensure_ascii=False), encoding="utf-8")
+                                   indent=2, ensure_ascii=False), encoding="utf-8", newline="
+")
     for mode, snip in snippets.items():
         print(f"  raw API snippet [{mode}] contains <script>: {'<script>' in snip}, <img: {'<img' in snip}")
     print(f"  XSS probe: doc {doc_id} on case {cid}; snippets saved to {out_file.relative_to(ROOT)} for the browser check")
