@@ -230,3 +230,22 @@ def test_party_role_must_be_a_party_role(conn, admin_sql):
         deps.set_context(conn, admin)
         conn.execute("SELECT save_nlp_analysis(%s, %s, 'test', %s)", (doc_id, claim, Jsonb(result)))
     assert _status(admin_sql, doc_id) == "Done"
+
+
+def test_startup_warm_up_loads_spacy_and_the_embedding_model(monkeypatch):
+    """Both models load at API startup, so the first semantic search does not pay the model load (~10 s).
+    A failing embedding load is logged and does not stop the spaCy warm-up."""
+    import nlp.embeddings
+    import nlp.extract
+    calls = []
+    monkeypatch.setattr(nlp.extract, "load_model", lambda: calls.append("spacy"))
+    monkeypatch.setattr(nlp.embeddings, "embed", lambda text: calls.append("embed") or [0.0] * 384)
+    analysis._warm_up()
+    assert calls == ["spacy", "embed"]
+
+    def broken(_text):
+        raise OSError("no model in the cache and no network")
+    calls.clear()
+    monkeypatch.setattr(nlp.embeddings, "embed", broken)
+    analysis._warm_up()                           # must not raise
+    assert calls == ["spacy"]
