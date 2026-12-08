@@ -171,7 +171,7 @@ def main() -> int:
         OUT.write_text(DOC_TEMPLATE.format(version=model_version(), ext=EXTRACTOR_VERSION, nt=rt["n"], nd=rd["n"],
                                            test=table(rt), dev=table(rd), nr=rr["n"], robust=table(rr),
                                            robust_errors="\n\n".join(rr["errors"]) or "(none)"),
-                       encoding="utf-8")
+                       encoding="utf-8", newline="\n")       # LF on Windows too: the repo stores LF
         print(f"\nwrote {OUT.relative_to(ROOT)}")
     return 0
 
