@@ -12,7 +12,7 @@ database that this user may write the document's case, so a lawyer cannot analys
 documents even if this layer were bypassed.
 
 At API startup (lifespan), start_workers():
-  * loads the spaCy model once in this process, on the worker pool (the API is serving meanwhile;
+  * loads the spaCy and the embedding model once in this process, on the worker pool (the API is serving meanwhile;
     a job submitted during the load simply waits for it);
   * reclaims documents stuck in Processing for longer than NLP_STALE_MINUTES (a worker that died
     with the previous API process; the reclaim itself runs as the NLP_RUN_AS admin) and re-queues
@@ -67,6 +67,14 @@ def _warm_up() -> None:
     from nlp.extract import load_model
     load_model()
     log.info("spaCy model loaded in %.1fs", time.perf_counter() - t0)
+    # the semantic search model too, so the first /search?mode=semantic does not wait ~10 s for it
+    t0 = time.perf_counter()
+    try:
+        from nlp import embeddings
+        embeddings.embed("warm-up")
+        log.info("embedding model loaded in %.1fs", time.perf_counter() - t0)
+    except Exception:
+        log.exception("embedding model could not be loaded at startup; semantic search will retry on first use")
 
 
 def run_as_admin() -> TokenUser | None:

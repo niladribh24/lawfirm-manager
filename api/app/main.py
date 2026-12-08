@@ -20,7 +20,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     open_pool()
-    start_workers()          # NLP: load spaCy once in this process + reclaim stale Processing runs
+    start_workers()          # NLP: load spaCy + the embedding model once in this process, reclaim stale runs
     yield
     stop_workers()
     close_pool()
