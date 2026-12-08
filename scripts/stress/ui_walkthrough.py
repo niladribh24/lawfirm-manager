@@ -91,8 +91,8 @@ def main() -> int:
         shot(page, "lawyer_1_dashboard_before")
         r.check("lawyer: Dashboard shows the Urgent deadlines card", card.is_visible())
         open_documents(page, CASE)
-        # B8: at 1440 px (upload card shown) the table is wider than its card; the Analysis column must be
-        # reachable by scrolling the table's own wrapper horizontally (not cut off by an overflow:hidden parent)
+        # B8: at 1440 px (upload card shown) the table is wider than its card. The Analysis column sits next
+        # to Document, so its badge must be fully visible without scrolling the table
         reach = page.evaluate("""() => {
             const t = document.querySelector('table'), w = t.parentElement;
             const th = () => [...t.querySelectorAll('th')].find((h) => h.textContent.trim() === 'Analysis');
@@ -104,8 +104,12 @@ def main() -> int:
             w.scrollLeft = 0;
             return out; }""")
         print(f"    documents table at 1440px: {reach}")
-        r.check("lawyer: Documents table Analysis column visible, or reachable by horizontal scroll",
-                reach["visibleBefore"] or (reach["overflowX"] in ("auto", "scroll") and reach["inside"]))
+        r.check("lawyer: Documents table Analysis column visible at 1440 px without scrolling", reach["visibleBefore"])
+        badge_ok = page.evaluate("""() => { const w = document.querySelector('table').parentElement.getBoundingClientRect();
+            const cells = [...document.querySelectorAll('table tbody tr')].map((tr) => tr.children[2]).filter(Boolean);
+            return cells.length > 0 && cells.every((td) => { const b = td.getBoundingClientRect();
+                return b.left >= w.left && b.right <= w.right && /Done|Pending|Processing|Failed/.test(td.textContent); }); }""")
+        r.check("lawyer: every row's Analysis badge is inside the visible table area", badge_ok)
         page.get_by_role("button", name=re.compile(r"^Show insights for")).first.click()
         panel_text = page.locator("text=Analysis #").first
         panel_text.wait_for(timeout=10000)

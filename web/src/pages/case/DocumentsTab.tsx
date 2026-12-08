@@ -78,7 +78,7 @@ export default function DocumentsTab({ c }: { c: CaseDetail }) {
             </EmptyState>
           </div>
         ) : (
-          <Table head={["", "Document", "Type", "Uploaded", "Size", "Analysis", ""]} numeric={[4]}>
+          <Table head={["", "Document", "Analysis", "Type", "Uploaded", "Size", ""]} numeric={[5]}>
             {c.documents.map((d) => (
               <Fragment key={d.doc_id}>
               <tr className={`cursor-pointer ${viewing === d.doc_id ? "bg-brand-50/60" : ""}`} onClick={() => toggle(d.doc_id)}>
@@ -97,14 +97,14 @@ export default function DocumentsTab({ c }: { c: CaseDetail }) {
                     </div>
                   </div>
                 </td>
-                <td className="td whitespace-nowrap">{d.doc_type}
-                  {d.hearing_no ? <div className="text-xs text-slate-600">hearing #{d.hearing_no}</div> : null}</td>
-                <td className="td whitespace-nowrap tabular-nums">{date(d.upload_date)}</td>
-                <td className="td num whitespace-nowrap">{bytes(d.file_size_bytes)}</td>
                 <td className="td"><AnalysisBadge status={statusOf(d)} />
                   {(() => { const u = byDoc.get(d.doc_id)?.deadlines.find((x) => x.status === "urgent");
                     return u ? <div className="mt-1 text-xs font-medium text-red-700">deadline {WHEN_SHORT(u.days_left)}</div> : null; })()}
                 </td>
+                <td className="td whitespace-nowrap">{d.doc_type}
+                  {d.hearing_no ? <div className="text-xs text-slate-600">hearing #{d.hearing_no}</div> : null}</td>
+                <td className="td whitespace-nowrap tabular-nums">{date(d.upload_date)}</td>
+                <td className="td num whitespace-nowrap">{bytes(d.file_size_bytes)}</td>
                 <td className="td text-right">
                   <button className="link text-sm" onClick={(e) => { e.stopPropagation(); setViewing(d.doc_id); }}>View text</button>
                 </td>
