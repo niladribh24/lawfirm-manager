@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  Briefcase, ChevronRight, HelpCircle, LayoutDashboard, LogOut, Menu, ScrollText, Search, UserCog, Users, X,
+  Bot, Briefcase, ChevronRight, HelpCircle, LayoutDashboard, LogOut, Menu, ScrollText, Search, UserCog, Users, X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import type { Role } from "../lib/enums";
@@ -15,6 +15,7 @@ const NAV: { to: string; label: string; roles: Role[]; icon: ComponentType<{ cla
   { to: "/cases", label: "Cases", roles: ["admin", "lawyer", "client"], icon: Briefcase },
   { to: "/clients", label: "Clients", roles: ["admin", "lawyer"], icon: Users },
   { to: "/search", label: "Search", roles: ["admin", "lawyer", "client"], icon: Search },
+  { to: "/assistant", label: "Assistant", roles: ["admin", "lawyer", "client"], icon: Bot },
   { to: "/users", label: "Users", roles: ["admin"], icon: UserCog },
   { to: "/audit", label: "Audit log", roles: ["admin"], icon: ScrollText },
   { to: "/help", label: "Help", roles: ["admin", "lawyer", "client"], icon: HelpCircle },

@@ -55,6 +55,12 @@ export const updateClient = (id: number, body: unknown) => patch<Client>(`/clien
 export const listLawyers = (p: Params) => get<Page<Lawyer>>("/lawyers", p);
 export const search = (q: string, limit = 20, mode: "keyword" | "semantic" = "keyword") =>
   get<SearchResult>("/search", { q, limit, mode });
+
+export interface ChatTurn { role: "user" | "assistant"; content: string }
+export interface ChatSource { kind: "case" | "document"; id: number; case_id: number; label: string }
+export interface ChatReply { answer: string; sources: ChatSource[]; model: string; context_found: boolean }
+export const chat = (body: { question: string; case_id?: number | null; history?: ChatTurn[] }) =>
+  post<ChatReply>("/chat", body);
 export const auditLog = (p: Params) => get<Page<AuditRow>>("/audit", p);
 
 // ---- accounts
