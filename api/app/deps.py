@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 
 from fastapi import Depends, HTTPException, Query, status
 from fastapi.security import OAuth2PasswordBearer
@@ -60,6 +61,21 @@ def get_db(user: TokenUser = Depends(get_current_user)) -> Iterator[Connection]:
         with conn.transaction():
             set_context(conn, user)
             yield conn
+
+
+@contextmanager
+def user_session(user: TokenUser) -> Iterator[Connection]:
+    """A short transaction with the user's context, for routes that must not hold a connection for the
+    whole request (POST /chat reads under Row-Level Security, then calls a slow external service)."""
+    with get_pool().connection() as conn:
+        with conn.transaction():
+            set_context(conn, user)
+            yield conn
+
+
+def get_db_session() -> Callable[[TokenUser], AbstractContextManager[Connection]]:
+    """Dependency returning user_session (tests override it to stay inside their rolled-back transaction)."""
+    return user_session
 
 
 def get_anon_db() -> Iterator[Connection]:

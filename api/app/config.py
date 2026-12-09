@@ -38,6 +38,14 @@ class Settings(BaseSettings):
     login_lock_minutes: int = 15
     page_size_max: int = Field(100, ge=1)
 
+    # AI assistant (POST /chat). Answers come from Groq; only records the asking user may read are sent.
+    groq_api_key: SecretStr = SecretStr("")                 # empty = assistant switched off (503)
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_timeout_seconds: float = Field(30, gt=0)
+    chat_context_chars: int = Field(14000, ge=2000)         # budget for case/document text per question
+    chat_rate_per_5min: int = Field(20, ge=1)               # questions per user per 5 minutes
+
     @property
     def conninfo(self) -> str:
         from psycopg.conninfo import make_conninfo

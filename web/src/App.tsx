@@ -9,6 +9,7 @@ import CasesPage from "./pages/CasesPage";
 import CaseDetailPage from "./pages/CaseDetailPage";
 import ClientsPage from "./pages/ClientsPage";
 import SearchPage from "./pages/SearchPage";
+import AssistantPage from "./pages/AssistantPage";
 import AuditPage from "./pages/AuditPage";
 import UsersPage from "./pages/UsersPage";
 import { Spinner } from "./components/ui";
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="cases/:caseId" element={<CaseDetailPage />} />
         <Route path="clients" element={<RequireAuth roles={["admin", "lawyer"]}><ClientsPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
+        <Route path="assistant" element={<AssistantPage />} />
         <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />
         <Route path="audit" element={<RequireAuth roles={["admin"]}><AuditPage /></RequireAuth>} />
         <Route path="*" element={

@@ -11,6 +11,6 @@ bcrypt==5.0.0
 python-jose[cryptography]==3.5.0
 python-multipart==0.0.34
 pypdf==7.1.1
+httpx==0.28.1                 # Groq API client for the assistant (POST /chat)
 # tests
 pytest==9.2.0
-httpx==0.28.1

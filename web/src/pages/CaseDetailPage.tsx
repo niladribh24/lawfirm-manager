@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AxiosError } from "axios";
-import { Building2, FileQuestion, Gavel, User, UserCheck } from "lucide-react";
+import { Bot, Building2, FileQuestion, Gavel, User, UserCheck } from "lucide-react";
 import * as ep from "../api/endpoints";
 import { useAuth } from "../auth/AuthContext";
 import { Badge, EmptyState, Tabs } from "../components/ui";
@@ -64,6 +64,8 @@ export default function CaseDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-sm text-slate-600">{c.court_case_no}</span>
           <Badge>{c.status}</Badge><Badge>{c.priority}</Badge><Badge>{c.case_type}</Badge>
+          <Link to={`/assistant?case=${c.case_id}`} className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50">
+            <Bot className="h-3.5 w-3.5" aria-hidden /> Ask assistant</Link>
         </div>
         <h1 className="mt-2 page-title">{c.title}</h1>
         <dl className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
