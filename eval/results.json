@@ -1,0 +1,1099 @@
+{
+ "all": {
+  "n": 63,
+  "case_type": {
+   "accuracy": 0.9841269841269841,
+   "correct": 62,
+   "macro_f1": 0.980952380952381,
+   "per_class": {
+    "Civil": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 20,
+     "fp": 0,
+     "fn": 0,
+     "support": 20
+    },
+    "Criminal": {
+     "precision": 0.9444444444444444,
+     "recall": 1.0,
+     "f1": 0.9714285714285714,
+     "tp": 17,
+     "fp": 1,
+     "fn": 0,
+     "support": 17
+    },
+    "Property": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 15,
+     "fp": 0,
+     "fn": 0,
+     "support": 15
+    },
+    "Family": {
+     "precision": 1.0,
+     "recall": 0.9090909090909091,
+     "f1": 0.9523809523809523,
+     "tp": 10,
+     "fp": 0,
+     "fn": 1,
+     "support": 11
+    }
+   },
+   "confusion": {
+    "Civil": {
+     "Civil": 20,
+     "Criminal": 0,
+     "Property": 0,
+     "Family": 0
+    },
+    "Criminal": {
+     "Civil": 0,
+     "Criminal": 17,
+     "Property": 0,
+     "Family": 0
+    },
+    "Property": {
+     "Civil": 0,
+     "Criminal": 0,
+     "Property": 15,
+     "Family": 0
+    },
+    "Family": {
+     "Civil": 0,
+     "Criminal": 1,
+     "Property": 0,
+     "Family": 10
+    }
+   },
+   "columns": [
+    "Civil",
+    "Criminal",
+    "Property",
+    "Family"
+   ]
+  },
+  "entities": {
+   "all": {
+    "precision": 0.9776536312849162,
+    "recall": 0.958904109589041,
+    "f1": 0.9681881051175656,
+    "tp": 350,
+    "fp": 8,
+    "fn": 15
+   },
+   "PERSON": {
+    "precision": 0.9302325581395349,
+    "recall": 0.9411764705882353,
+    "f1": 0.935672514619883,
+    "tp": 80,
+    "fp": 6,
+    "fn": 5
+   },
+   "ORG": {
+    "precision": 0.9574468085106383,
+    "recall": 0.9375,
+    "f1": 0.9473684210526315,
+    "tp": 45,
+    "fp": 2,
+    "fn": 3
+   },
+   "DATE": {
+    "precision": 1.0,
+    "recall": 0.9698275862068966,
+    "f1": 0.9846827133479212,
+    "tp": 225,
+    "fp": 0,
+    "fn": 7
+   }
+  },
+  "citations": {
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "tp": 44,
+   "fp": 0,
+   "fn": 0
+  },
+  "urgency": {
+   "truly_urgent": 10,
+   "flagged_true": 8,
+   "missed": 2,
+   "false_alarms": 0,
+   "not_urgent": 53
+  },
+  "errors": [
+   "doc 31 (held-out, Judgment)\n  entities: missed [('DATE', '16.05.2024')] | extra []",
+   "doc 47 (held-out, Judgment)\n  entities: missed [('DATE', '12.07.2025')] | extra []",
+   "doc 53 (held-out, Judgment)\n  entities: missed [('DATE', '18-09-2025')] | extra []",
+   "doc 61 (held-out, Judgment)\n  entities: missed [('DATE', '03-11-2025')] | extra []",
+   "doc 66 (held-out, Judgment)\n  entities: missed [('PERSON', 'Samar Prasad')] | extra []",
+   "doc 102 (held-out, Judgment)\n  entities: missed [('DATE', '08-06-2026')] | extra []",
+   "doc 157 (held-out, Judgment)\n  entities: missed [('DATE', '02-11-2026')] | extra []",
+   "doc r1 (robustness, Contract)\n  entities: missed [('ORG', 'Nilgiri Data Systems LLP')] | extra []",
+   "doc r2 (robustness, Court Order)\n  entities: missed [('ORG', 'Tunga Steel Traders')] | extra [('ORG', 'Raman Tech'), ('ORG', 'Solanki Traders'), ('PERSON', 'Manech Gazi'), ('PERSON', 'Mundra')]",
+   "doc r3 (robustness, Court Order)\n  entities: missed [('DATE', '11-Sep-2024'), ('ORG', 'State of Karnataka')] | extra [('PERSON', 'Hubballi'), ('PERSON', 'Sanjay Chandra')]\n  urgency: flagged False, label True (deadlines ['2024-11-26'], received 2024-11-21, predicted [])",
+   "doc r5 (robustness, Legal Notice)\n  entities: missed [('PERSON', 'Arvind Shenoy'), ('PERSON', 'Lalitha Ramaswamy')] | extra []\n  urgency: flagged False, label True (deadlines ['2024-06-30'], received 2024-06-24, predicted [])",
+   "doc r6 (robustness, Court Order)\n  case type: predicted Criminal {'Criminal': 7, 'Family': 5, 'Property': 0, 'Civil': 0}, label Family\n  entities: missed [('PERSON', \"Joel D'Souza\"), ('PERSON', \"Shalini D'Souza\")] | extra [('PERSON', \"Smt. Shalini D'Souza Petitioner\"), ('PERSON', \"Sri Joel D'Souza Respondent\")]"
+  ]
+ },
+ "subsets": {
+  "held-out": {
+   "n": 57,
+   "case_type": {
+    "accuracy": 1.0,
+    "correct": 57,
+    "macro_f1": 1.0,
+    "per_class": {
+     "Civil": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 18,
+      "fp": 0,
+      "fn": 0,
+      "support": 18
+     },
+     "Criminal": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 15,
+      "fp": 0,
+      "fn": 0,
+      "support": 15
+     },
+     "Property": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "support": 14
+     },
+     "Family": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "support": 10
+     }
+    },
+    "confusion": {
+     "Civil": {
+      "Civil": 18,
+      "Criminal": 0,
+      "Property": 0,
+      "Family": 0
+     },
+     "Criminal": {
+      "Civil": 0,
+      "Criminal": 15,
+      "Property": 0,
+      "Family": 0
+     },
+     "Property": {
+      "Civil": 0,
+      "Criminal": 0,
+      "Property": 14,
+      "Family": 0
+     },
+     "Family": {
+      "Civil": 0,
+      "Criminal": 0,
+      "Property": 0,
+      "Family": 10
+     }
+    },
+    "columns": [
+     "Civil",
+     "Criminal",
+     "Property",
+     "Family"
+    ]
+   },
+   "entities": {
+    "all": {
+     "precision": 1.0,
+     "recall": 0.9787878787878788,
+     "f1": 0.9892802450229708,
+     "tp": 323,
+     "fp": 0,
+     "fn": 7
+    },
+    "PERSON": {
+     "precision": 1.0,
+     "recall": 0.9871794871794872,
+     "f1": 0.9935483870967742,
+     "tp": 77,
+     "fp": 0,
+     "fn": 1
+    },
+    "ORG": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 43,
+     "fp": 0,
+     "fn": 0
+    },
+    "DATE": {
+     "precision": 1.0,
+     "recall": 0.9712918660287081,
+     "f1": 0.9854368932038834,
+     "tp": 203,
+     "fp": 0,
+     "fn": 6
+    }
+   },
+   "citations": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 36,
+    "fp": 0,
+    "fn": 0
+   },
+   "urgency": {
+    "truly_urgent": 7,
+    "flagged_true": 7,
+    "missed": 0,
+    "false_alarms": 0,
+    "not_urgent": 50
+   },
+   "errors": [
+    "doc 31 (held-out, Judgment)\n  entities: missed [('DATE', '16.05.2024')] | extra []",
+    "doc 47 (held-out, Judgment)\n  entities: missed [('DATE', '12.07.2025')] | extra []",
+    "doc 53 (held-out, Judgment)\n  entities: missed [('DATE', '18-09-2025')] | extra []",
+    "doc 61 (held-out, Judgment)\n  entities: missed [('DATE', '03-11-2025')] | extra []",
+    "doc 66 (held-out, Judgment)\n  entities: missed [('PERSON', 'Samar Prasad')] | extra []",
+    "doc 102 (held-out, Judgment)\n  entities: missed [('DATE', '08-06-2026')] | extra []",
+    "doc 157 (held-out, Judgment)\n  entities: missed [('DATE', '02-11-2026')] | extra []"
+   ]
+  },
+  "robustness": {
+   "n": 6,
+   "case_type": {
+    "accuracy": 0.8333333333333334,
+    "correct": 5,
+    "macro_f1": 0.7,
+    "per_class": {
+     "Civil": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0,
+      "support": 2
+     },
+     "Criminal": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0,
+      "support": 2
+     },
+     "Property": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0,
+      "support": 1
+     },
+     "Family": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "support": 1
+     }
+    },
+    "confusion": {
+     "Civil": {
+      "Civil": 2,
+      "Criminal": 0,
+      "Property": 0,
+      "Family": 0
+     },
+     "Criminal": {
+      "Civil": 0,
+      "Criminal": 2,
+      "Property": 0,
+      "Family": 0
+     },
+     "Property": {
+      "Civil": 0,
+      "Criminal": 0,
+      "Property": 1,
+      "Family": 0
+     },
+     "Family": {
+      "Civil": 0,
+      "Criminal": 1,
+      "Property": 0,
+      "Family": 0
+     }
+    },
+    "columns": [
+     "Civil",
+     "Criminal",
+     "Property",
+     "Family"
+    ]
+   },
+   "entities": {
+    "all": {
+     "precision": 0.7714285714285715,
+     "recall": 0.7714285714285715,
+     "f1": 0.7714285714285715,
+     "tp": 27,
+     "fp": 8,
+     "fn": 8
+    },
+    "PERSON": {
+     "precision": 0.3333333333333333,
+     "recall": 0.42857142857142855,
+     "f1": 0.375,
+     "tp": 3,
+     "fp": 6,
+     "fn": 4
+    },
+    "ORG": {
+     "precision": 0.5,
+     "recall": 0.4,
+     "f1": 0.4444444444444445,
+     "tp": 2,
+     "fp": 2,
+     "fn": 3
+    },
+    "DATE": {
+     "precision": 1.0,
+     "recall": 0.9565217391304348,
+     "f1": 0.9777777777777777,
+     "tp": 22,
+     "fp": 0,
+     "fn": 1
+    }
+   },
+   "citations": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 8,
+    "fp": 0,
+    "fn": 0
+   },
+   "urgency": {
+    "truly_urgent": 3,
+    "flagged_true": 1,
+    "missed": 2,
+    "false_alarms": 0,
+    "not_urgent": 3
+   },
+   "errors": [
+    "doc r1 (robustness, Contract)\n  entities: missed [('ORG', 'Nilgiri Data Systems LLP')] | extra []",
+    "doc r2 (robustness, Court Order)\n  entities: missed [('ORG', 'Tunga Steel Traders')] | extra [('ORG', 'Raman Tech'), ('ORG', 'Solanki Traders'), ('PERSON', 'Manech Gazi'), ('PERSON', 'Mundra')]",
+    "doc r3 (robustness, Court Order)\n  entities: missed [('DATE', '11-Sep-2024'), ('ORG', 'State of Karnataka')] | extra [('PERSON', 'Hubballi'), ('PERSON', 'Sanjay Chandra')]\n  urgency: flagged False, label True (deadlines ['2024-11-26'], received 2024-11-21, predicted [])",
+    "doc r5 (robustness, Legal Notice)\n  entities: missed [('PERSON', 'Arvind Shenoy'), ('PERSON', 'Lalitha Ramaswamy')] | extra []\n  urgency: flagged False, label True (deadlines ['2024-06-30'], received 2024-06-24, predicted [])",
+    "doc r6 (robustness, Court Order)\n  case type: predicted Criminal {'Criminal': 7, 'Family': 5, 'Property': 0, 'Civil': 0}, label Family\n  entities: missed [('PERSON', \"Joel D'Souza\"), ('PERSON', \"Shalini D'Souza\")] | extra [('PERSON', \"Smt. Shalini D'Souza Petitioner\"), ('PERSON', \"Sri Joel D'Souza Respondent\")]"
+   ]
+  }
+ },
+ "timing": {
+  "n": 57,
+  "saved_done": 57,
+  "statuses": {
+   "Done": 57
+  },
+  "cpu": "Intel(R) Core(TM) Ultra 7 256V (8 logical CPUs)",
+  "python": "3.11.0",
+  "model": "rules-1.1+en_core_web_sm-3.8.0",
+  "spacy_load_s": 1.600012183189392e-06,
+  "embedding_model_load_s": 9.178043299820274,
+  "vectors_stored": true,
+  "extract_s": {
+   "mean": 0.004129914035857247,
+   "median": 0.00379869993776083,
+   "min": 0.0024794000200927258,
+   "max": 0.01699570007622242,
+   "stdev": 0.002055019591816795
+  },
+  "upload_s": {
+   "mean": 0.004081415788580974,
+   "median": 0.0031437999568879604,
+   "min": 0.0018851999193429947,
+   "max": 0.03170999977737665,
+   "stdev": 0.004124979503028585
+  },
+  "analyse_save_s": {
+   "mean": 0.14631211403920724,
+   "median": 0.14608500013127923,
+   "min": 0.09006810048595071,
+   "max": 0.26322840014472604,
+   "stdev": 0.03579731529499332
+  },
+  "embed_s": {
+   "mean": 0.18376099475937194,
+   "median": 0.17664230009540915,
+   "min": 0.09583609970286489,
+   "max": 0.3117513000033796,
+   "stdev": 0.044911762381363254
+  },
+  "to_saved_s": {
+   "mean": 0.15452344386364547,
+   "median": 0.15403310023248196,
+   "min": 0.09456550050526857,
+   "max": 0.27550189988687634,
+   "stdev": 0.03742044968620181
+  },
+  "total_with_embed_s": {
+   "mean": 0.3382844386230174,
+   "median": 0.3319815997965634,
+   "min": 0.19040160020813346,
+   "max": 0.5872531998902559,
+   "stdev": 0.07722718055207196
+  },
+  "rows": [
+   {
+    "doc": "3",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.01699570007622242,
+    "upload_s": 0.03170999977737665,
+    "analyse_save_s": 0.16321650054305792,
+    "embed_s": 0.2353912997059524,
+    "to_saved_s": 0.211922200396657,
+    "total_with_embed_s": 0.4473135001026094
+   },
+   {
+    "doc": "6",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0028240997344255447,
+    "upload_s": 0.0028497003950178623,
+    "analyse_save_s": 0.12079259986057878,
+    "embed_s": 0.18541100015863776,
+    "to_saved_s": 0.12646639999002218,
+    "total_with_embed_s": 0.31187740014865994
+   },
+   {
+    "doc": "9",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0027057998813688755,
+    "upload_s": 0.004876499995589256,
+    "analyse_save_s": 0.1115581002086401,
+    "embed_s": 0.20271999994292855,
+    "to_saved_s": 0.11914040008559823,
+    "total_with_embed_s": 0.3218604000285268
+   },
+   {
+    "doc": "11",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0042340997606515884,
+    "upload_s": 0.01397729991003871,
+    "analyse_save_s": 0.11739289993420243,
+    "embed_s": 0.14370140014216304,
+    "to_saved_s": 0.13560429960489273,
+    "total_with_embed_s": 0.27930569974705577
+   },
+   {
+    "doc": "14",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00447920011356473,
+    "upload_s": 0.004057700280100107,
+    "analyse_save_s": 0.14168979972600937,
+    "embed_s": 0.1656134999357164,
+    "to_saved_s": 0.1502267001196742,
+    "total_with_embed_s": 0.3158402000553906
+   },
+   {
+    "doc": "17",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005867000203579664,
+    "upload_s": 0.006674599833786488,
+    "analyse_save_s": 0.15319690015166998,
+    "embed_s": 0.1868580998852849,
+    "to_saved_s": 0.16573850018903613,
+    "total_with_embed_s": 0.35259660007432103
+   },
+   {
+    "doc": "20",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005310500040650368,
+    "upload_s": 0.004531200043857098,
+    "analyse_save_s": 0.10847660014405847,
+    "embed_s": 0.1650803000666201,
+    "to_saved_s": 0.11831830022856593,
+    "total_with_embed_s": 0.28339860029518604
+   },
+   {
+    "doc": "22",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005135599989444017,
+    "upload_s": 0.0037875003181397915,
+    "analyse_save_s": 0.1899322997778654,
+    "embed_s": 0.18865340016782284,
+    "to_saved_s": 0.19885540008544922,
+    "total_with_embed_s": 0.38750880025327206
+   },
+   {
+    "doc": "25",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0027145002968609333,
+    "upload_s": 0.003047199919819832,
+    "analyse_save_s": 0.14515559980645776,
+    "embed_s": 0.18706290004774928,
+    "to_saved_s": 0.15091730002313852,
+    "total_with_embed_s": 0.3379802000708878
+   },
+   {
+    "doc": "28",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005038800183683634,
+    "upload_s": 0.006410900037735701,
+    "analyse_save_s": 0.15391009952872992,
+    "embed_s": 0.16678090021014214,
+    "to_saved_s": 0.16535979975014925,
+    "total_with_embed_s": 0.3321406999602914
+   },
+   {
+    "doc": "31",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004102500155568123,
+    "upload_s": 0.005221699830144644,
+    "analyse_save_s": 0.17071460001170635,
+    "embed_s": 0.2007613000459969,
+    "to_saved_s": 0.18003879999741912,
+    "total_with_embed_s": 0.380800100043416
+   },
+   {
+    "doc": "33",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003258999902755022,
+    "upload_s": 0.002499400172382593,
+    "analyse_save_s": 0.19107080018147826,
+    "embed_s": 0.20529739977791905,
+    "to_saved_s": 0.19682920025661588,
+    "total_with_embed_s": 0.40212660003453493
+   },
+   {
+    "doc": "36",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003426400013267994,
+    "upload_s": 0.005510900169610977,
+    "analyse_save_s": 0.20004719961434603,
+    "embed_s": 0.23182750027626753,
+    "to_saved_s": 0.208984499797225,
+    "total_with_embed_s": 0.4408120000734925
+   },
+   {
+    "doc": "39",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0026186001487076283,
+    "upload_s": 0.002870500087738037,
+    "analyse_save_s": 0.09747450007125735,
+    "embed_s": 0.09704549983143806,
+    "to_saved_s": 0.10296360030770302,
+    "total_with_embed_s": 0.20000910013914108
+   },
+   {
+    "doc": "42",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005345200188457966,
+    "upload_s": 0.0034036999568343163,
+    "analyse_save_s": 0.1859186994843185,
+    "embed_s": 0.2008452001027763,
+    "to_saved_s": 0.19466759962961078,
+    "total_with_embed_s": 0.39551279973238707
+   },
+   {
+    "doc": "44",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0038456995971500874,
+    "upload_s": 0.004480400122702122,
+    "analyse_save_s": 0.14608500013127923,
+    "embed_s": 0.17757049994543195,
+    "to_saved_s": 0.15441109985113144,
+    "total_with_embed_s": 0.3319815997965634
+   },
+   {
+    "doc": "47",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004941900260746479,
+    "upload_s": 0.0029555000364780426,
+    "analyse_save_s": 0.14750459976494312,
+    "embed_s": 0.16569350007921457,
+    "to_saved_s": 0.15540200006216764,
+    "total_with_embed_s": 0.3210955001413822
+   },
+   {
+    "doc": "50",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0042628999799489975,
+    "upload_s": 0.0020709000527858734,
+    "analyse_save_s": 0.14596050046384335,
+    "embed_s": 0.15507669979706407,
+    "to_saved_s": 0.15229430049657822,
+    "total_with_embed_s": 0.3073710002936423
+   },
+   {
+    "doc": "53",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005083499941974878,
+    "upload_s": 0.0031795999966561794,
+    "analyse_save_s": 0.16232070000842214,
+    "embed_s": 0.17664230009540915,
+    "to_saved_s": 0.1705837999470532,
+    "total_with_embed_s": 0.34722610004246235
+   },
+   {
+    "doc": "55",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0031498996540904045,
+    "upload_s": 0.0027021002024412155,
+    "analyse_save_s": 0.11057440005242825,
+    "embed_s": 0.11943970015272498,
+    "to_saved_s": 0.11642639990895987,
+    "total_with_embed_s": 0.23586610006168485
+   },
+   {
+    "doc": "58",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0024794000200927258,
+    "upload_s": 0.0018851999193429947,
+    "analyse_save_s": 0.10165940038859844,
+    "embed_s": 0.12327359989285469,
+    "to_saved_s": 0.10602400032803416,
+    "total_with_embed_s": 0.22929760022088885
+   },
+   {
+    "doc": "61",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005315300077199936,
+    "upload_s": 0.004708399996161461,
+    "analyse_save_s": 0.17185789998620749,
+    "embed_s": 0.24023190001025796,
+    "to_saved_s": 0.18188160005956888,
+    "total_with_embed_s": 0.42211350006982684
+   },
+   {
+    "doc": "64",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0026663998141884804,
+    "upload_s": 0.002880600281059742,
+    "analyse_save_s": 0.14848610013723373,
+    "embed_s": 0.2002539997920394,
+    "to_saved_s": 0.15403310023248196,
+    "total_with_embed_s": 0.35428710002452135
+   },
+   {
+    "doc": "66",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003284499980509281,
+    "upload_s": 0.003209299873560667,
+    "analyse_save_s": 0.16064710030332208,
+    "embed_s": 0.168752399738878,
+    "to_saved_s": 0.16714090015739202,
+    "total_with_embed_s": 0.33589329989627004
+   },
+   {
+    "doc": "69",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005732899997383356,
+    "upload_s": 0.0033533996902406216,
+    "analyse_save_s": 0.18299080012366176,
+    "embed_s": 0.2076198998838663,
+    "to_saved_s": 0.19207709981128573,
+    "total_with_embed_s": 0.39969699969515204
+   },
+   {
+    "doc": "72",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00379869993776083,
+    "upload_s": 0.003403599839657545,
+    "analyse_save_s": 0.19945829967036843,
+    "embed_s": 0.15929350024089217,
+    "to_saved_s": 0.2066605994477868,
+    "total_with_embed_s": 0.365954099688679
+   },
+   {
+    "doc": "75",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004537399858236313,
+    "upload_s": 0.003328199964016676,
+    "analyse_save_s": 0.09527700021862984,
+    "embed_s": 0.16941439965739846,
+    "to_saved_s": 0.10314260004088283,
+    "total_with_embed_s": 0.2725569996982813
+   },
+   {
+    "doc": "77",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003392700105905533,
+    "upload_s": 0.002382599748671055,
+    "analyse_save_s": 0.16878780024126172,
+    "embed_s": 0.2367553999647498,
+    "to_saved_s": 0.1745631000958383,
+    "total_with_embed_s": 0.4113185000605881
+   },
+   {
+    "doc": "80",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004076600074768066,
+    "upload_s": 0.0029417001642286777,
+    "analyse_save_s": 0.09943969966843724,
+    "embed_s": 0.16512700030580163,
+    "to_saved_s": 0.10645799990743399,
+    "total_with_embed_s": 0.2715850002132356
+   },
+   {
+    "doc": "83",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.002668299712240696,
+    "upload_s": 0.0020572999492287636,
+    "analyse_save_s": 0.1219484000466764,
+    "embed_s": 0.16066130017861724,
+    "to_saved_s": 0.12667399970814586,
+    "total_with_embed_s": 0.2873352998867631
+   },
+   {
+    "doc": "86",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0028515001758933067,
+    "upload_s": 0.0031437999568879604,
+    "analyse_save_s": 0.10498439939692616,
+    "embed_s": 0.15264860028401017,
+    "to_saved_s": 0.11097969952970743,
+    "total_with_embed_s": 0.2636282998137176
+   },
+   {
+    "doc": "88",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003864800091832876,
+    "upload_s": 0.0031183999963104725,
+    "analyse_save_s": 0.1167191001586616,
+    "embed_s": 0.15762089984491467,
+    "to_saved_s": 0.12370230024680495,
+    "total_with_embed_s": 0.2813232000917196
+   },
+   {
+    "doc": "91",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.002663500141352415,
+    "upload_s": 0.0021545998752117157,
+    "analyse_save_s": 0.10992900002747774,
+    "embed_s": 0.13340390007942915,
+    "to_saved_s": 0.11474710004404187,
+    "total_with_embed_s": 0.24815100012347102
+   },
+   {
+    "doc": "94",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005237699951976538,
+    "upload_s": 0.004414699971675873,
+    "analyse_save_s": 0.1443977002054453,
+    "embed_s": 0.16872960003092885,
+    "to_saved_s": 0.1540501001290977,
+    "total_with_embed_s": 0.32277970016002655
+   },
+   {
+    "doc": "97",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0036109997890889645,
+    "upload_s": 0.0027220002375543118,
+    "analyse_save_s": 0.14025629963725805,
+    "embed_s": 0.16603260021656752,
+    "to_saved_s": 0.14658929966390133,
+    "total_with_embed_s": 0.31262189988046885
+   },
+   {
+    "doc": "99",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004949900321662426,
+    "upload_s": 0.00285919988527894,
+    "analyse_save_s": 0.12809129990637302,
+    "embed_s": 0.17720190016552806,
+    "to_saved_s": 0.1359004001133144,
+    "total_with_embed_s": 0.31310230027884245
+   },
+   {
+    "doc": "102",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00302870012819767,
+    "upload_s": 0.0029819002375006676,
+    "analyse_save_s": 0.14760899962857366,
+    "embed_s": 0.20656080031767488,
+    "to_saved_s": 0.153619599994272,
+    "total_with_embed_s": 0.36018040031194687
+   },
+   {
+    "doc": "105",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0026306002400815487,
+    "upload_s": 0.00261049997061491,
+    "analyse_save_s": 0.14903079997748137,
+    "embed_s": 0.16985820000991225,
+    "to_saved_s": 0.15427190018817782,
+    "total_with_embed_s": 0.3241301001980901
+   },
+   {
+    "doc": "108",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003641200251877308,
+    "upload_s": 0.00231559993699193,
+    "analyse_save_s": 0.1673691999167204,
+    "embed_s": 0.21571379993110895,
+    "to_saved_s": 0.17332600010558963,
+    "total_with_embed_s": 0.3890398000366986
+   },
+   {
+    "doc": "110",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00460520014166832,
+    "upload_s": 0.002447399776428938,
+    "analyse_save_s": 0.14066260028630495,
+    "embed_s": 0.1817540000192821,
+    "to_saved_s": 0.1477152002044022,
+    "total_with_embed_s": 0.3294692002236843
+   },
+   {
+    "doc": "113",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00278639979660511,
+    "upload_s": 0.0021102000027894974,
+    "analyse_save_s": 0.10597679996863008,
+    "embed_s": 0.14326380006968975,
+    "to_saved_s": 0.11087339976802468,
+    "total_with_embed_s": 0.25413719983771443
+   },
+   {
+    "doc": "116",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.003325799945741892,
+    "upload_s": 0.002390800043940544,
+    "analyse_save_s": 0.1308485995978117,
+    "embed_s": 0.15997340017929673,
+    "to_saved_s": 0.13656519958749413,
+    "total_with_embed_s": 0.29653859976679087
+   },
+   {
+    "doc": "119",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0025233998894691467,
+    "upload_s": 0.0019740001298487186,
+    "analyse_save_s": 0.09006810048595071,
+    "embed_s": 0.09583609970286489,
+    "to_saved_s": 0.09456550050526857,
+    "total_with_embed_s": 0.19040160020813346
+   },
+   {
+    "doc": "121",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0025876001454889774,
+    "upload_s": 0.0027347998693585396,
+    "analyse_save_s": 0.10236709984019399,
+    "embed_s": 0.11092250002548099,
+    "to_saved_s": 0.1076894998550415,
+    "total_with_embed_s": 0.2186119998805225
+   },
+   {
+    "doc": "124",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004523899871855974,
+    "upload_s": 0.003191700205206871,
+    "analyse_save_s": 0.16834009997546673,
+    "embed_s": 0.16367080016061664,
+    "to_saved_s": 0.17605570005252957,
+    "total_with_embed_s": 0.3397265002131462
+   },
+   {
+    "doc": "127",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.002635600045323372,
+    "upload_s": 0.0026004998944699764,
+    "analyse_save_s": 0.11267590010538697,
+    "embed_s": 0.1406266000121832,
+    "to_saved_s": 0.11791200004518032,
+    "total_with_embed_s": 0.2585386000573635
+   },
+   {
+    "doc": "130",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004453800152987242,
+    "upload_s": 0.003829999826848507,
+    "analyse_save_s": 0.14665349991992116,
+    "embed_s": 0.1831852002069354,
+    "to_saved_s": 0.1549372998997569,
+    "total_with_embed_s": 0.3381225001066923
+   },
+   {
+    "doc": "132",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0031115999445319176,
+    "upload_s": 0.003940399736166,
+    "analyse_save_s": 0.15715220011770725,
+    "embed_s": 0.18167049996554852,
+    "to_saved_s": 0.16420419979840517,
+    "total_with_embed_s": 0.3458746997639537
+   },
+   {
+    "doc": "135",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.002607399597764015,
+    "upload_s": 0.002136100083589554,
+    "analyse_save_s": 0.12282680021598935,
+    "embed_s": 0.1609952999278903,
+    "to_saved_s": 0.12757029989734292,
+    "total_with_embed_s": 0.2885655998252332
+   },
+   {
+    "doc": "138",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.00449919980019331,
+    "upload_s": 0.004381100181490183,
+    "analyse_save_s": 0.10151320043951273,
+    "embed_s": 0.15174909960478544,
+    "to_saved_s": 0.11039350042119622,
+    "total_with_embed_s": 0.26214260002598166
+   },
+   {
+    "doc": "141",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0033400002866983414,
+    "upload_s": 0.002840699627995491,
+    "analyse_save_s": 0.1831326000392437,
+    "embed_s": 0.20956380013376474,
+    "to_saved_s": 0.18931329995393753,
+    "total_with_embed_s": 0.3988771000877023
+   },
+   {
+    "doc": "143",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0032746000215411186,
+    "upload_s": 0.0036077997647225857,
+    "analyse_save_s": 0.12673379993066192,
+    "embed_s": 0.27233130019158125,
+    "to_saved_s": 0.13361619971692562,
+    "total_with_embed_s": 0.40594749990850687
+   },
+   {
+    "doc": "146",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.005580199882388115,
+    "upload_s": 0.004755599889904261,
+    "analyse_save_s": 0.2055733003653586,
+    "embed_s": 0.2731715999543667,
+    "to_saved_s": 0.21590910013765097,
+    "total_with_embed_s": 0.48908070009201765
+   },
+   {
+    "doc": "149",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0033861002884805202,
+    "upload_s": 0.0029904996044933796,
+    "analyse_save_s": 0.1882694000378251,
+    "embed_s": 0.26395090017467737,
+    "to_saved_s": 0.194645999930799,
+    "total_with_embed_s": 0.4585969001054764
+   },
+   {
+    "doc": "152",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.0074365995824337006,
+    "upload_s": 0.004836900159716606,
+    "analyse_save_s": 0.26322840014472604,
+    "embed_s": 0.3117513000033796,
+    "to_saved_s": 0.27550189988687634,
+    "total_with_embed_s": 0.5872531998902559
+   },
+   {
+    "doc": "154",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004197400063276291,
+    "upload_s": 0.004832200240343809,
+    "analyse_save_s": 0.15780929988250136,
+    "embed_s": 0.2704018000513315,
+    "to_saved_s": 0.16683890018612146,
+    "total_with_embed_s": 0.437240700237453
+   },
+   {
+    "doc": "157",
+    "status": "Done",
+    "pages": 1,
+    "extract_s": 0.004758299794048071,
+    "upload_s": 0.0037517002783715725,
+    "analyse_save_s": 0.21402709977701306,
+    "embed_s": 0.2629325999878347,
+    "to_saved_s": 0.2225370998494327,
+    "total_with_embed_s": 0.4854696998372674
+   }
+  ]
+ }
+}

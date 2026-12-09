@@ -50,11 +50,18 @@ def semantic_documents(db, q: str, limit: int):
     except Exception:
         log.exception("semantic search model unavailable")
         raise HTTPException(status_code=503, detail="Semantic search model unavailable") from None
+    # Score every chunk (db/08 document_chunk), keep each document's best one. Both document_chunk and
+    # document are under Row-Level Security, so only chunks of cases this user may read are ever scored.
     return fetch_all(db, """
+        WITH scored AS (
+            SELECT DISTINCT ON (ch.doc_id) ch.doc_id, ch.chunk_text,
+                   1 - (ch.embedding <=> %(vector)s::real[]::vector) AS rank
+            FROM document_chunk ch
+            ORDER BY ch.doc_id, ch.embedding <=> %(vector)s::real[]::vector, ch.chunk_no)
         SELECT d.doc_id, d.case_id, c.court_case_no, d.title, d.doc_type, d.file_format, d.upload_date,
-               1 - (d.embedding <=> %(vector)s::real[]::vector) AS rank,
-               left(d.content_text, 280) AS snippet
-        FROM document d JOIN legal_case c ON c.case_id = d.case_id
-        WHERE d.embedding IS NOT NULL
-        ORDER BY rank DESC, d.doc_id
+               s.rank, left(s.chunk_text, 280) AS snippet
+        FROM scored s
+        JOIN document d ON d.doc_id = s.doc_id
+        JOIN legal_case c ON c.case_id = d.case_id
+        ORDER BY s.rank DESC, d.doc_id
         LIMIT %(limit)s""", {"vector": vector, "limit": limit})

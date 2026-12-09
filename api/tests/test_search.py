@@ -52,9 +52,10 @@ def test_semantic_search_obeys_case_visibility(client, conn, admin, client_user,
             FROM document JOIN legal_case USING (case_id)
             """, (user.client_id, user.client_id)).fetchone()
         assert rows["visible"] and rows["hidden"]
-        conn.execute("UPDATE document SET embedding = NULL")
-        conn.execute("UPDATE document SET embedding = %s::real[]::vector WHERE doc_id IN (%s, %s)",
-                     (vector, rows["visible"], rows["hidden"]))
+        conn.execute("DELETE FROM document_chunk")
+        conn.execute("INSERT INTO document_chunk (doc_id, chunk_no, chunk_text, embedding) "
+                     "SELECT doc_id, 1, left(content_text, 500), %s::real[]::vector FROM document "
+                     "WHERE doc_id IN (%s, %s)", (vector, rows["visible"], rows["hidden"]))
 
     query = {"q": "agreement terms", "mode": "semantic", "limit": 2}
     for token, expected in ((admin, sorted(rows.values())), (headers, [rows["visible"]])):
