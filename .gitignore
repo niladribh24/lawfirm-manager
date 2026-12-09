@@ -7,3 +7,6 @@ web/node_modules/
 web/dist/
 docs/LOGINS.md
 web/.vite/
+
+# local download of the prebuilt pgvector for Windows (installed into the PostgreSQL folder)
+.pgext/

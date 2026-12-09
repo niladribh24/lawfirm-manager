@@ -61,8 +61,8 @@ def main() -> int:
             with conn.transaction():
                 ctx(conn)
                 documents = conn.execute(
-                    "SELECT doc_id, content_text FROM document "
-                    "WHERE embedding IS NULL AND btrim(content_text) <> '' ORDER BY doc_id"
+                    "SELECT doc_id, content_text FROM document d WHERE btrim(content_text) <> '' "
+                    "AND NOT EXISTS (SELECT 1 FROM document_chunk ch WHERE ch.doc_id = d.doc_id) ORDER BY doc_id"
                 ).fetchall()
             indexed = sum(index_document(conn, ctx, d["doc_id"], d["content_text"]) for d in documents)
         print(f"{indexed} document(s) indexed")
