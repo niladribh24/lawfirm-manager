@@ -100,6 +100,49 @@ LEFT JOIN case_assignment a ON a.lawyer_id = l.lawyer_id
 LEFT JOIN legal_case c      ON c.case_id = a.case_id
 GROUP BY l.lawyer_id, l.fname, l.lname;
 
+-- Win record per lawyer (Lead or Associate), derived from the final hearing outcome and the side our client was on.
+--   Decreed / Dismissed  : won by the side that brought the case / the side that resisted it
+--   Convicted / Acquitted: won by the prosecution side / the accused
+--   Disposed             : no winner, so not a decided case; nor is a case whose client is not among its parties
+-- The Accused normally resists, except in a criminal petition ("X vs State"), recognised by its Respondent.
+CREATE VIEW v_lawyer_win_record WITH (security_invoker = true) AS
+WITH side AS (
+    SELECT c.case_id, h.outcome, cp.party_role,
+           CASE cp.party_role
+               WHEN 'Petitioner'  THEN true
+               WHEN 'Respondent'  THEN false
+               WHEN 'Accused'     THEN f.accused_filed
+               WHEN 'Complainant' THEN NOT f.accused_filed
+           END AS brought_case
+    FROM legal_case c
+    JOIN client cl ON cl.client_id = c.client_id
+    JOIN hearing h ON h.case_id = c.case_id AND h.outcome IN ('Decreed', 'Dismissed', 'Convicted', 'Acquitted')
+    CROSS JOIN LATERAL (SELECT x.party_role FROM case_party x JOIN party p ON p.party_id = x.party_id
+                        WHERE x.case_id = c.case_id AND p.name = concat_ws(' ', cl.fname, cl.lname)
+                          AND x.party_role <> 'Witness'
+                        ORDER BY x.party_id LIMIT 1) cp
+    CROSS JOIN LATERAL (SELECT EXISTS (SELECT 1 FROM case_party r WHERE r.case_id = c.case_id
+                                       AND r.party_role = 'Respondent') AS accused_filed) f
+    WHERE c.status = 'Closed'
+), result AS (
+    SELECT case_id,
+           CASE outcome
+               WHEN 'Decreed'   THEN brought_case
+               WHEN 'Dismissed' THEN NOT brought_case
+               WHEN 'Convicted' THEN party_role <> 'Accused'
+               WHEN 'Acquitted' THEN party_role = 'Accused'
+           END AS won
+    FROM side
+)
+SELECT l.lawyer_id,
+       count(r.won)                                                        AS decided_cases,
+       count(*) FILTER (WHERE r.won)                                       AS won_cases,
+       round(100.0 * count(*) FILTER (WHERE r.won) / nullif(count(r.won), 0))::int AS win_rate_pct   -- NULL = no decided case
+FROM lawyer l
+LEFT JOIN case_assignment a ON a.lawyer_id = l.lawyer_id
+LEFT JOIN result r          ON r.case_id = a.case_id
+GROUP BY l.lawyer_id;
+
 CREATE VIEW v_revenue_by_case_type WITH (security_invoker = true) AS
 SELECT c.case_type,
        count(*)                                         AS invoices,
@@ -135,4 +178,5 @@ FROM legal_case c;
 -- View privileges (underlying table privileges + RLS still apply because of security_invoker)
 GRANT SELECT ON v_lawyer, v_case, v_upcoming_hearings, v_overdue_invoices, v_caseload_per_lawyer,
                 v_revenue_by_case_type, v_case_summary TO role_admin, role_lawyer;
+GRANT SELECT ON v_lawyer_win_record TO role_admin;      -- used only when an admin assigns a lawyer
 GRANT SELECT ON v_lawyer, v_case, v_upcoming_hearings, v_overdue_invoices, v_case_summary TO role_client;

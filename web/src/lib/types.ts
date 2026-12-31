@@ -56,6 +56,12 @@ export interface Lawyer {
   specializations: string | null;
 }
 
+export interface LawyerCandidate {
+  lawyer_id: number; full_name: string; specializations: string; experience_yrs: number;
+  active_cases: number; active_high_priority: number;
+  decided_cases: number; won_cases: number; win_rate_pct: number | null;
+}
+
 export interface Court {
   court_id: number; court_name: string; court_type: string; city: string; state: string;
   judges: { judge_id: number; name: string; designation: string }[];

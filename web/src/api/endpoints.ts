@@ -1,6 +1,6 @@
 import { api } from "./client";
 import type {
-  AppUserRow, AuditRow, CaseDetail, CaseRow, Client, Court, Dashboard, DocFull, DocMeta, Hearing, InvoiceFull, InvoiceRow, Lawyer, Me,
+  AppUserRow, AuditRow, CaseDetail, CaseRow, Client, Court, Dashboard, DocFull, DocMeta, Hearing, InvoiceFull, InvoiceRow, Lawyer, LawyerCandidate, Me,
   Note, Page, SearchResult, TimeEntry,
 } from "../lib/types";
 import { caseInsightsSchema, deadlinePageSchema, documentInsightSchema, reanalyzeSchema } from "../lib/insights";
@@ -24,6 +24,7 @@ export const listCases = (p: Params) => get<Page<CaseRow>>("/cases", p);
 export const getCase = (id: number) => get<CaseDetail>(`/cases/${id}`);
 export const createCase = (body: unknown) => post<CaseRow>("/cases", body);
 export const updateCase = (id: number, body: unknown) => patch<CaseRow>(`/cases/${id}`, body);
+export const lawyerCandidates = (id: number) => get<LawyerCandidate[]>(`/cases/${id}/lawyer-candidates`);
 export const assignLawyer = (id: number, body: unknown) =>
   post<{ message: string; warning: boolean }>(`/cases/${id}/assignments`, body);
 

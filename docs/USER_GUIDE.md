@@ -200,14 +200,16 @@ client number. Typing pincode `56003` shows a browser error before anything is s
 
 As **admin**: **Cases → New case**. Pick the client (the list shows names with their numbers), the court
 *City Civil and Sessions Court, Bengaluru*, case number `O.S. 5555/2026`, title
-`Asha Deshpande vs Sunrise Builders Pvt. Ltd.`, type *Civil*, priority *High*, then **Create case**. The case
+`Asha Deshpande vs Sunrise Builders Pvt. Ltd.`, type *Property*, priority *High*, then **Create case**. The case
 page opens with status *Open* and today's filing date.
 
 ### 3. Assign a lawyer
 
 On the case **Overview** tab click **Assign lawyer**, choose a lawyer and the role **Lead** (a case needs a Lead
-before any Associate). If the lawyer has no *Civil* specialization the assignment is allowed but an amber
-warning explains the mismatch. The lawyer now sees the case in their own Cases list.
+before any Associate). The window shows the case priority and lists only lawyers specialised in the case's type,
+fewest active cases first, with their experience, active cases (and how many are high or urgent) and win rate.
+The win rate covers closed cases decided for or against the firm's client; *Disposed* cases have no winner and
+are left out. The lawyer now sees the case in their own Cases list.
 
 ### 4. Schedule a hearing and record an outcome
 

@@ -3,13 +3,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PencilLine, UserPlus, Users } from "lucide-react";
 import * as ep from "../../api/endpoints";
 import { useAuth } from "../../auth/AuthContext";
-import { Badge, Button, Card, DL, EmptyState, Modal, Notice, Table } from "../../components/ui";
+import { Badge, Button, Card, DL, EmptyState, Modal, Notice, SkeletonTable, Table } from "../../components/ui";
 import {
-  ErrorBanner, Field, FormActions, FormGrid, FormHeader, inputCls, useSubmitErrors, useValidatedForm,
+  ErrorBanner, Field, FieldError, FormActions, FormGrid, FormHeader, inputCls, useSubmitErrors, useValidatedForm,
 } from "../../components/forms";
 import { useToast } from "../../components/toast";
 import { ASSIGNMENT_ROLES, CASE_STATUSES, PRIORITIES } from "../../lib/enums";
 import { assignmentSchema, caseUpdateSchema, type AssignmentForm, type CaseUpdateForm } from "../../lib/schemas";
+import { parseApiError } from "../../lib/errors";
 import { date } from "../../lib/format";
 import type { CaseDetail } from "../../lib/types";
 
@@ -106,7 +107,8 @@ function StatusModal({ c, open, onClose }: { c: CaseDetail; open: boolean; onClo
 function AssignModal({ c, open, onClose }: { c: CaseDetail; open: boolean; onClose: () => void }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const lawyers = useQuery({ queryKey: ["lawyers", "all"], queryFn: () => ep.listLawyers({ size: 100 }), enabled: open });
+  const candidates = useQuery({
+    queryKey: ["case", c.case_id, "lawyer-candidates"], queryFn: () => ep.lawyerCandidates(c.case_id), enabled: open });
   const { register, handleSubmit, setError, reset, formState: { errors } } = useValidatedForm<AssignmentForm>(assignmentSchema, {
     lawyer_id: "", role: c.lawyers.some((l) => l.role === "Lead") ? "Associate" : "Lead",
   });
@@ -121,22 +123,44 @@ function AssignModal({ c, open, onClose }: { c: CaseDetail; open: boolean; onClo
     },
     onError,
   });
-  const assigned = new Set(c.lawyers.map((l) => l.lawyer_id));
   return (
-    <Modal title="Assign a lawyer" description="Runs assign_lawyer_to_case(): one Lead per case, Lead before Associates" open={open}
+    <Modal title="Assign a lawyer" description="Runs assign_lawyer_to_case(): one Lead per case, Lead before Associates" open={open} wide
       onClose={() => { setWarning(null); onClose(); }}>
       <form noValidate onSubmit={handleSubmit((v) => { clear(); setWarning(null); m.mutate(v); })} className="space-y-5">
         <FormHeader />
-        <Field label="Lawyer" error={errors.lawyer_id}>
-          <select className={inputCls(errors.lawyer_id)} {...register("lawyer_id")}>
-            <option value="">Select…</option>
-            {lawyers.data?.items.map((l) => (
-              <option key={l.lawyer_id} value={l.lawyer_id} disabled={assigned.has(l.lawyer_id)}>
-                {l.full_name} · {l.specializations} · {l.experience_yrs} yrs{assigned.has(l.lawyer_id) ? " (assigned)" : ""}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+          Case priority <Badge>{c.priority}</Badge> <span aria-hidden>·</span> Showing <b>{c.case_type}</b> specialists only
+        </div>
+        <fieldset>
+          <legend className="label">Lawyer</legend>
+          {candidates.isPending ? <SkeletonTable rows={4} cols={4} />
+            : candidates.isError ? <ErrorBanner error={parseApiError(candidates.error)} />
+            : candidates.data.length === 0 ? <EmptyState icon={Users} title={`No other lawyer has the ${c.case_type} specialization`} /> : (
+            <div className="rounded-lg border border-slate-200">
+              <Table head={["Lawyer", "Experience", "Active cases", "Win rate"]} maxHeight="40vh">
+                {candidates.data.map((l) => (
+                  <tr key={l.lawyer_id}>
+                    <td className="td">
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <input type="radio" className="mt-1" value={l.lawyer_id} {...register("lawyer_id")} />
+                        <span><span className="block font-medium text-slate-900">{l.full_name}</span>
+                          <span className="block text-xs text-slate-600">{l.specializations}</span></span>
+                      </label>
+                    </td>
+                    <td className="td tabular-nums">{l.experience_yrs} yrs</td>
+                    <td className="td tabular-nums">{l.active_cases}
+                      <span className="block text-xs text-slate-600">{l.active_high_priority} high or urgent</span></td>
+                    <td className="td tabular-nums">{l.win_rate_pct === null ? "–" : `${l.win_rate_pct}%`}
+                      <span className="block text-xs text-slate-600">
+                        {l.decided_cases === 0 ? "no decided cases" : `${l.won_cases} of ${l.decided_cases} decided`}</span></td>
+                  </tr>
+                ))}
+              </Table>
+            </div>
+          )}
+          <FieldError error={errors.lawyer_id} />
+          <p className="mt-1.5 text-xs text-slate-600">Fewest active cases first. Win rate covers closed cases decided for or against our client.</p>
+        </fieldset>
         <Field label="Role" error={errors.role}>
           <select className={inputCls(errors.role)} {...register("role")}>{ASSIGNMENT_ROLES.map((r) => <option key={r}>{r}</option>)}</select>
         </Field>

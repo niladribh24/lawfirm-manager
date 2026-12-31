@@ -72,6 +72,16 @@ export function SourceBadge({ source }: { source: ErrorSource }) {
 
 const sourceOf = (e: RhfFieldError): ErrorSource => (e.type === "api" ? "api" : e.type === "database" ? "database" : "browser");
 
+export function FieldError({ error }: { error?: RhfFieldError }) {
+  if (!error?.message) return null;
+  return (
+    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-red-700" role="alert">
+      <span>{error.message}</span>
+      <SourceBadge source={sourceOf(error)} />
+    </p>
+  );
+}
+
 /** Label wraps the control, so every input is labelled (implicit association). */
 export function Field({ label, error, children, hint, className = "" }:
   { label: string; error?: RhfFieldError; children: ReactNode; hint?: ReactNode; className?: string }) {
@@ -82,12 +92,7 @@ export function Field({ label, error, children, hint, className = "" }:
         {children}
       </label>
       {hint && !error && <p className="mt-1.5 text-xs text-slate-600">{hint}</p>}
-      {error?.message && (
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-red-700" role="alert">
-          <span>{error.message}</span>
-          <SourceBadge source={sourceOf(error)} />
-        </p>
-      )}
+      <FieldError error={error} />
     </div>
   );
 }

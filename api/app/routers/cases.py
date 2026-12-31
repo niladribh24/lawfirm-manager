@@ -79,6 +79,23 @@ def create_case(body: CaseCreate, _u=Depends(require_roles("admin")), db=Depends
     return fetch_one(db, f"SELECT {_CASE_COLS} FROM v_case WHERE case_id = %s", (new_id,))
 
 
+@router.get("/{case_id}/lawyer-candidates",
+            summary="Unassigned lawyers specialised in the case's type, with workload and win record (admin)")
+def lawyer_candidates(case_id: int, _u=Depends(require_roles("admin")), db=Depends(get_db)):
+    require_visible_case(db, case_id)
+    return fetch_all(db, """
+        SELECT v.lawyer_id, v.full_name, v.specializations, v.experience_yrs,
+               w.active_cases, w.active_high_priority, r.decided_cases, r.won_cases, r.win_rate_pct
+        FROM legal_case c
+        JOIN lawyer_specialization s  ON s.specialization::text = c.case_type::text
+        JOIN v_lawyer v               ON v.lawyer_id = s.lawyer_id
+        JOIN v_caseload_per_lawyer w  ON w.lawyer_id = s.lawyer_id
+        JOIN v_lawyer_win_record r    ON r.lawyer_id = s.lawyer_id
+        WHERE c.case_id = %s
+          AND NOT EXISTS (SELECT 1 FROM case_assignment a WHERE a.case_id = c.case_id AND a.lawyer_id = s.lawyer_id)
+        ORDER BY w.active_cases, r.win_rate_pct DESC NULLS LAST, v.experience_yrs DESC, v.lawyer_id""", (case_id,))
+
+
 @router.post("/{case_id}/assignments", status_code=201,
              summary="Assign a lawyer as Lead/Associate (admin) - calls assign_lawyer_to_case()")
 def assign_lawyer(case_id: int, body: AssignmentCreate, _u=Depends(require_roles("admin")), db=Depends(get_db)):
