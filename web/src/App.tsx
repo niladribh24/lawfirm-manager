@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import CasesPage from "./pages/CasesPage";
 import CaseDetailPage from "./pages/CaseDetailPage";
 import ClientsPage from "./pages/ClientsPage";
+import LawyersPage, { LawyerDetailPage } from "./pages/LawyersPage";
 import SearchPage from "./pages/SearchPage";
 import AssistantPage from "./pages/AssistantPage";
 import AuditPage from "./pages/AuditPage";
@@ -28,6 +29,8 @@ export default function App() {
         <Route path="cases" element={<CasesPage />} />
         <Route path="cases/:caseId" element={<CaseDetailPage />} />
         <Route path="clients" element={<RequireAuth roles={["admin", "lawyer"]}><ClientsPage /></RequireAuth>} />
+        <Route path="lawyers" element={<RequireAuth roles={["admin"]}><LawyersPage /></RequireAuth>} />
+        <Route path="lawyers/:lawyerId" element={<RequireAuth roles={["admin"]}><LawyerDetailPage /></RequireAuth>} />
         <Route path="search" element={<SearchPage />} />
         <Route path="assistant" element={<AssistantPage />} />
         <Route path="users" element={<RequireAuth roles={["admin"]}><UsersPage /></RequireAuth>} />

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType, type FormEvent, type ReactNode } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  Bot, Briefcase, ChevronRight, HelpCircle, LayoutDashboard, LogOut, Menu, ScrollText, Search, UserCog, Users, X,
+  Bot, Briefcase, ChevronRight, HelpCircle, LayoutDashboard, LogOut, Menu, Scale, ScrollText, Search, UserCog, Users, X,
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import type { Role } from "../lib/enums";
@@ -13,6 +13,7 @@ export const PRODUCT = "Legal Case Management System";
 const NAV: { to: string; label: string; roles: Role[]; icon: ComponentType<{ className?: string }> }[] = [
   { to: "/", label: "Dashboard", roles: ["admin", "lawyer", "client"], icon: LayoutDashboard },
   { to: "/cases", label: "Cases", roles: ["admin", "lawyer", "client"], icon: Briefcase },
+  { to: "/lawyers", label: "Lawyers", roles: ["admin"], icon: Scale },
   { to: "/clients", label: "Clients", roles: ["admin", "lawyer"], icon: Users },
   { to: "/search", label: "Search", roles: ["admin", "lawyer", "client"], icon: Search },
   { to: "/assistant", label: "Assistant", roles: ["admin", "lawyer", "client"], icon: Bot },

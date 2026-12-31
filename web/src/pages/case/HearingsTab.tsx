@@ -110,7 +110,8 @@ function OutcomeModal({ c, h, onClose }: { c: CaseDetail; h: Hearing; onClose: (
   const m = useMutation({
     mutationFn: (v: OutcomeForm) => ep.recordOutcome(c.case_id, h.hearing_no, v),
     onSuccess: (r) => { toast.success("Outcome recorded", `Case status is now ${r.case_status}`); onClose();
-      qc.invalidateQueries({ queryKey: ["case", c.case_id] }); qc.invalidateQueries({ queryKey: ["cases"] }); },
+      qc.invalidateQueries({ queryKey: ["case", c.case_id] }); qc.invalidateQueries({ queryKey: ["cases"] });
+      qc.invalidateQueries({ queryKey: ["lawyer-directory"] }); },
     onError,
   });
   return (

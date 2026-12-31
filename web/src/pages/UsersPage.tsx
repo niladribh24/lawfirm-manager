@@ -136,7 +136,11 @@ function CreateLawyer({ onClose }: { onClose: () => void }) {
     }),
     onSuccess: (u) => {
       toast.success(`Lawyer ${u.display_name} created`, `Login ${u.username} (user #${u.user_id}, lawyer #${u.lawyer_id}) can sign in now.`);
-      qc.invalidateQueries({ queryKey: ["users"] }); qc.invalidateQueries({ queryKey: ["lawyers"] }); onClose();
+      qc.invalidateQueries({ queryKey: ["users"] });
+      qc.invalidateQueries({ queryKey: ["lawyers"] });
+      qc.invalidateQueries({ queryKey: ["lawyer-directory"] });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      onClose();
     },
     onError,
   });
@@ -284,7 +288,15 @@ function ToggleActive({ u, onClose }: { u: AppUserRow; onClose: () => void }) {
   const next = !u.is_active;
   const m = useMutation({
     mutationFn: () => ep.setUserActive(u.user_id, next),
-    onSuccess: (r) => { toast.success(`${r.username} ${r.is_active ? "enabled" : "disabled"}`); qc.invalidateQueries({ queryKey: ["users"] }); onClose(); },
+    onSuccess: (r) => {
+      toast.success(`${r.username} ${r.is_active ? "enabled" : "disabled"}`);
+      qc.invalidateQueries({ queryKey: ["users"] });
+      if (r.role === "lawyer") {
+        qc.invalidateQueries({ queryKey: ["lawyer-directory"] });
+        qc.invalidateQueries({ queryKey: ["dashboard"] });
+      }
+      onClose();
+    },
     onError: (e) => { const err = parseApiError(e); setError(err); toast.error("Not changed", `${err.message} (caught by ${err.source})`); },
   });
   return (

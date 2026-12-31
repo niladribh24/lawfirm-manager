@@ -56,6 +56,18 @@ export interface Lawyer {
   specializations: string | null;
 }
 
+export interface LawyerDirectoryRow extends Pick<Lawyer, "lawyer_id" | "full_name" | "bar_id" | "specializations"> {
+  is_active: boolean | null;
+  total_cases: number;
+  current_cases: number;
+  successes: number;
+}
+
+export interface LawyerCaseRow extends Pick<CaseRow, "case_id" | "court_case_no" | "title" | "status" | "case_type"> {
+  assignment_role: string;
+  final_outcome: string | null;
+}
+
 export interface Court {
   court_id: number; court_name: string; court_type: string; city: string; state: string;
   judges: { judge_id: number; name: string; designation: string }[];
@@ -79,7 +91,7 @@ export interface Dashboard {
   cases_by_status: Record<string, number>; cases_by_type: Record<string, number>;
   documents_pending_analysis: number;
   totals: { open_cases: number; hearings_next_7_days: number; overdue_invoices: number; overdue_amount: number;
-            billed: number; collected: number };
+            billed: number; collected: number; active_lawyers?: number };
   upcoming_hearings: UpcomingHearing[]; overdue_invoices: OverdueInvoice[];
   caseload_per_lawyer?: { lawyer_id: number; lawyer_name: string; total_cases: number; active_cases: number;
                           active_as_lead: number; hours_logged: number }[];

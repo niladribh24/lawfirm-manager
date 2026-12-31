@@ -1,7 +1,7 @@
 import { api } from "./client";
 import type {
   AppUserRow, AuditRow, CaseDetail, CaseRow, Client, Court, Dashboard, DocFull, DocMeta, Hearing, InvoiceFull, InvoiceRow, Lawyer, Me,
-  Note, Page, SearchResult, TimeEntry,
+  LawyerCaseRow, LawyerDirectoryRow, Note, Page, SearchResult, TimeEntry,
 } from "../lib/types";
 import { caseInsightsSchema, deadlinePageSchema, documentInsightSchema, reanalyzeSchema } from "../lib/insights";
 
@@ -53,6 +53,9 @@ export const createClient = (body: unknown) => post<Client>("/clients", body);
 export const updateClient = (id: number, body: unknown) => patch<Client>(`/clients/${id}`, body);
 
 export const listLawyers = (p: Params) => get<Page<Lawyer>>("/lawyers", p);
+export const lawyerDirectory = (p: Params) => get<Page<LawyerDirectoryRow>>("/lawyers/directory", p);
+export const lawyerCases = (id: string, p: Params) =>
+  get<{ lawyer: LawyerDirectoryRow; cases: Page<LawyerCaseRow> }>(`/lawyers/${encodeURIComponent(id)}/cases`, p);
 export const search = (q: string, limit = 20, mode: "keyword" | "semantic" = "keyword") =>
   get<SearchResult>("/search", { q, limit, mode });
 

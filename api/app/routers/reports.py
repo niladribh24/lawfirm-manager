@@ -30,6 +30,8 @@ def dashboard(user: TokenUser = Depends(require_roles(*ANY_ROLE)), db=Depends(ge
         "upcoming_hearings": fetch_all(db, "SELECT * FROM v_upcoming_hearings ORDER BY hearing_date, case_id"),
         "overdue_invoices": fetch_all(db, "SELECT * FROM v_overdue_invoices ORDER BY days_overdue DESC LIMIT 20"),
     }
+    if user.role == "admin":
+        out["totals"]["active_lawyers"] = scalar(db, "SELECT count(*) FROM app_user WHERE role = 'lawyer' AND is_active")
     if user.role in ("admin", "lawyer"):     # these views read time_entry / firm-wide finance: staff only
         out["caseload_per_lawyer"] = fetch_all(db, "SELECT * FROM v_caseload_per_lawyer ORDER BY active_cases DESC, lawyer_id")
         out["revenue_by_case_type"] = fetch_all(db, "SELECT * FROM v_revenue_by_case_type ORDER BY case_type")

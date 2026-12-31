@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Briefcase, CalendarCheck2, CalendarClock, CalendarX2, IndianRupee, ReceiptText } from "lucide-react";
+import { AlertTriangle, Briefcase, CalendarCheck2, CalendarClock, CalendarX2, IndianRupee, ReceiptText, Scale } from "lucide-react";
 import * as ep from "../api/endpoints";
 import { CaseloadChart, RevenueChart } from "../components/charts";
 import { Badge, Card, EmptyState, PageHeader, SkeletonCards, SkeletonTable, StatCard, Table } from "../components/ui";
@@ -27,9 +27,14 @@ export default function DashboardPage() {
         description={d ? <>{scope} · today is <b className="font-medium text-slate-900">{date(d.today)}</b> (database <code>app_today()</code>)</> : "Loading…"} />
 
       {!d ? <SkeletonCards /> : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${d.role === "admin" ? "lg:grid-cols-3 2xl:grid-cols-5" : "xl:grid-cols-4"}`}>
           <StatCard icon={Briefcase} tone="brand" label="Open cases" value={d.totals.open_cases}
             caption={Object.entries(d.cases_by_status).map(([k, v]) => `${k} ${v}`).join(" · ")} />
+          {d.totals.active_lawyers != null && (
+            <Link to="/lawyers" className="rounded-xl hover:ring-2 hover:ring-brand-200">
+              <StatCard icon={Scale} label="Active lawyers" value={d.totals.active_lawyers} caption="Enabled lawyer accounts" />
+            </Link>
+          )}
           <StatCard icon={CalendarClock} label="Hearings in next 7 days" value={d.totals.hearings_next_7_days} caption="From v_upcoming_hearings" />
           <StatCard icon={AlertTriangle} tone={d.totals.overdue_invoices ? "red" : "slate"} label="Overdue invoices"
             value={d.totals.overdue_invoices} caption={`${money(d.totals.overdue_amount)} outstanding`} />

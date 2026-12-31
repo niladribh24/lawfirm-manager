@@ -78,7 +78,8 @@ function StatusModal({ c, open, onClose }: { c: CaseDetail; open: boolean; onClo
       status: v.status, priority: v.priority, ...(v.closing_date ? { closing_date: v.closing_date } : {}),
     }),
     onSuccess: (r) => { toast.success("Case updated", `${r.status} · ${r.priority} (recorded in the audit log)`); onClose();
-      qc.invalidateQueries({ queryKey: ["case", c.case_id] }); qc.invalidateQueries({ queryKey: ["cases"] }); },
+      qc.invalidateQueries({ queryKey: ["case", c.case_id] }); qc.invalidateQueries({ queryKey: ["cases"] });
+      qc.invalidateQueries({ queryKey: ["lawyer-directory"] }); },
     onError,
   });
   return (
@@ -116,6 +117,7 @@ function AssignModal({ c, open, onClose }: { c: CaseDetail; open: boolean; onClo
     mutationFn: (v: AssignmentForm) => ep.assignLawyer(c.case_id, { lawyer_id: Number(v.lawyer_id) || v.lawyer_id, role: v.role }),
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ["case", c.case_id] });
+      qc.invalidateQueries({ queryKey: ["lawyer-directory"] });
       if (r.warning) { setWarning(r.message); toast.success("Lawyer assigned (with a warning)", r.message); }
       else { toast.success("Lawyer assigned", r.message.replace(/^OK: /, "")); reset(); onClose(); }
     },
